@@ -287,7 +287,7 @@
           "id": "local_inference",
           "name": "Local Inference & Quantization",
           "icon": "fa-server",
-          "description": "Local LLM serving under VRAM constraints: GGUF/EXL3/Unsloth dynamic quantization, MoE expert offload, llama.cpp/Ollama/vLLM. Runs a 35B-total MoE at 4-bit on 12GB VRAM and benchmarks quantized models on agentic workloads.",
+          "description": "Local LLM serving under VRAM constraints: GGUF/EXL3/Unsloth dynamic quantization, MoE expert offload, llama.cpp/Ollama/vLLM. Runs a 35B-total MoE at 4-bit on 12GB VRAM and benchmarks quantized models on agentic workloads. Includes the Local-Model-as-Orchestrator pipeline (dev.to: \"I opened a PR from bed using a 4-bit local model as the orchestrator\").",
           "tags": [
             "GGUF / EXL3",
             "MoE Serving",
