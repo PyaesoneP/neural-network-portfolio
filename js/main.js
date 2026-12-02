@@ -1992,10 +1992,11 @@
 
         function typeWriterEffect() {
             const roles = [
-                "AI/ML Engineer in Training",
+                "AI/ML Engineer",
                 "Physician → AI Innovator",
-                "SUTD Trailblazers Scholar",
-                "CGPA 3.94 @ Singapore Poly"
+                "SUTD CSD · Trailblazers Scholar",
+                "UROP Researcher · Diffusion VLMs",
+                "Tech Lead · TinyQ v1"
             ];
             let roleIndex = 0, charIndex = 0, isDeleting = false;
             const element = document.getElementById('typing-text');

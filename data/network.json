@@ -22,11 +22,12 @@
           "id": "sutd",
           "name": "SUTD Computer Science",
           "icon": "fa-building-columns",
-          "description": "BEng in Computer Science & Design at Singapore University of Technology and Design. Trailblazers Scholar.",
+          "description": "BEng in Computer Science & Design at Singapore University of Technology and Design, enrolled Sep 2026. Trailblazers Scholar. UROP undergraduate researcher with Dr. Rui Cao on diffusion-VLM physics weakness.",
           "tags": [
             "SUTD",
             "CSD",
-            "Scholar"
+            "Scholar",
+            "UROP"
           ],
           "activation": 0.92,
           "year": 2026
@@ -170,10 +171,10 @@
           "id": "nlp_llm",
           "name": "NLP & LLMs",
           "icon": "fa-comments",
-          "description": "HuggingFace Transformers, Prompt Engineering, RAG pipelines. Quantized MedGemma 4B, Ollama inference. LLM safety evaluation.",
+          "description": "HuggingFace Transformers, prompt engineering, RAG and GraphRAG pipelines. Local LLM serving with Ollama, llama.cpp and vLLM using GGUF and EXL3 quantization. LLM safety evaluation.",
           "tags": [
             "HuggingFace",
-            "RAG",
+            "RAG / GraphRAG",
             "Transformers",
             "Ollama"
           ],
@@ -184,12 +185,12 @@
           "id": "computer_vision",
           "name": "Computer Vision",
           "icon": "fa-eye",
-          "description": "OpenCV, MediaPipe, real-time ASL recognition at sub-100ms latency. Hand-gesture ROI extraction, EfficientNet transfer learning at 99.8% accuracy.",
+          "description": "OpenCV, MediaPipe, real-time ASL recognition at sub-100ms latency. Hand-gesture ROI extraction, MobileNetV2 transfer learning at 99.54% held-out test accuracy, OCR/VLM evaluation with CER, IoU and Kendall's tau.",
           "tags": [
             "OpenCV",
             "MediaPipe",
-            "EfficientNet",
-            "99.8% Acc"
+            "MobileNetV2",
+            "OCR / VLM"
           ],
           "activation": 0.88,
           "year": 2025
@@ -281,6 +282,20 @@
           ],
           "activation": 0.85,
           "year": 2025
+        },
+        {
+          "id": "local_inference",
+          "name": "Local Inference & Quantization",
+          "icon": "fa-server",
+          "description": "Local LLM serving under VRAM constraints: GGUF/EXL3/Unsloth dynamic quantization, MoE expert offload, llama.cpp/Ollama/vLLM. Runs a 35B-total MoE at 4-bit on 12GB VRAM and benchmarks quantized models on agentic workloads. Includes the Local-Model-as-Orchestrator pipeline (dev.to: \"I opened a PR from bed using a 4-bit local model as the orchestrator\").",
+          "tags": [
+            "GGUF / EXL3",
+            "MoE Serving",
+            "llama.cpp",
+            "Ollama"
+          ],
+          "activation": 0.93,
+          "year": 2026
         }
       ]
     },
@@ -333,17 +348,17 @@
         },
         {
           "id": "asl_classification",
-          "name": "ASL Classification",
+          "name": "ASL Recognition System",
           "icon": "fa-hands",
-          "description": "Real-time American Sign Language recognition. OpenCV + MediaPipe hand-gesture ROI extraction at sub-100ms. EfficientNet-B0 transfer learning: 99.8% test accuracy.",
+          "description": "Full-stack real-time ASL recognition: webcam to MediaPipe hand detection to MobileNetV2 classification (99.54% held-out test accuracy), with a FastAPI WebSocket backend, Docker deployment, and documented self-caught bugs like train/serve skew.",
           "tags": [
-            "99.8% Accuracy",
-            "EfficientNet",
-            "Real-Time",
-            "OpenCV"
+            "99.54% Test Acc",
+            "MobileNetV2",
+            "FastAPI",
+            "Real-Time"
           ],
           "activation": 0.94,
-          "year": 2025
+          "year": 2026
         },
         {
           "id": "devsecops_lta",
@@ -371,6 +386,76 @@
           ],
           "activation": 0.84,
           "year": 2025
+        },
+        {
+          "id": "tiny_equations",
+          "name": "Tiny Equations Internship",
+          "icon": "fa-briefcase",
+          "description": "AI/ML Engineer Intern at a SUTD-incubated EdTech startup (Jun–Oct 2026). Tech lead of a 3-engineer team on TinyQ v1, ran the OCR/VLM production benchmark, and shipped part-level math grading segmentation with a backward-compatible API.",
+          "tags": [
+            "Tech Lead",
+            "EdTech",
+            "LLM Systems",
+            "Internship"
+          ],
+          "activation": 0.93,
+          "year": 2026
+        },
+        {
+          "id": "tinyq_v1",
+          "name": "TinyQ v1 Question Pipeline",
+          "icon": "fa-wand-magic-sparkles",
+          "description": "Concept-to-question generation pipeline delivered in 9 days as tech lead of 3 engineers: GraphRAG over a Neo4j skill graph, Gemini generation with fast/thinking split, server-side verification with SymPy, Supabase persistence. 37 issues, 30 PRs, test suite larger than the implementation.",
+          "tags": [
+            "GraphRAG",
+            "Neo4j",
+            "FastAPI",
+            "Tech Lead"
+          ],
+          "activation": 0.96,
+          "year": 2026
+        },
+        {
+          "id": "ocr_vlm_benchmark",
+          "name": "OCR/VLM Benchmark",
+          "icon": "fa-magnifying-glass-chart",
+          "description": "Empirical benchmark of 14 OCR/VLM candidates replacing a production Google Document AI pipeline: Qwen3-VL-4B run fully locally beat the baseline on handwriting CER (0.022 vs 0.108) and word-level IoU. Named the 'Truthfulness Confound' — VLMs silently auto-correct student errors before grading.",
+          "tags": [
+            "Qwen3-VL",
+            "CER / IoU",
+            "Benchmarking",
+            "EdTech"
+          ],
+          "activation": 0.9,
+          "year": 2026
+        },
+        {
+          "id": "viverbench_urop",
+          "name": "ViVerBench UROP Research",
+          "icon": "fa-flask",
+          "description": "UROP with Dr. Rui Cao (SUTD ISTD): diffusion-VLM vs autoregressive VLM on visual verification. Reproduced ICLR paper numbers (Qwen2.5-VL-7B 0.5824, OmniVerifier-7B 0.6265) and showed DiffusionVL's 0.0689 is format collapse with a 97% true-bias; chain-of-thought hurts both models.",
+          "tags": [
+            "Diffusion VLM",
+            "Benchmarking",
+            "ICLR",
+            "Research"
+          ],
+          "activation": 0.92,
+          "year": 2026
+        },
+        {
+          "id": "vram_planner",
+          "name": "VRAM Planner",
+          "icon": "fa-memory",
+          "description": "Zero-dependency Python tool (18.6k LOC) that predicts how any GGUF model fits on your GPU before loading: byte-level GGUF parsing, live VRAM/RAM reads, exact layer splits and MoE expert offload for dense/MoE/hybrid-SSM models, with measured-vs-estimated badges.",
+          "tags": [
+            "GGUF",
+            "MoE Offload",
+            "CLI + Web UI",
+            "Zero Deps"
+          ],
+          "activation": 0.9,
+          "year": 2026
         }
       ]
     }
@@ -715,6 +800,136 @@
       "from": "devsecops_lta",
       "to": "ai_ctf",
       "strength": 0.6
+    },
+    {
+      "from": "sutd",
+      "to": "tiny_equations",
+      "strength": 0.7
+    },
+    {
+      "from": "software_eng",
+      "to": "tiny_equations",
+      "strength": 0.8
+    },
+    {
+      "from": "rag_agents",
+      "to": "tiny_equations",
+      "strength": 0.85
+    },
+    {
+      "from": "mlops",
+      "to": "tiny_equations",
+      "strength": 0.8
+    },
+    {
+      "from": "nlp_llm",
+      "to": "tinyq_v1",
+      "strength": 0.95
+    },
+    {
+      "from": "rag_agents",
+      "to": "tinyq_v1",
+      "strength": 0.95
+    },
+    {
+      "from": "tiny_equations",
+      "to": "tinyq_v1",
+      "strength": 0.9
+    },
+    {
+      "from": "software_eng",
+      "to": "tinyq_v1",
+      "strength": 0.8
+    },
+    {
+      "from": "llm_security",
+      "to": "tinyq_v1",
+      "strength": 0.7
+    },
+    {
+      "from": "computer_vision",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.9
+    },
+    {
+      "from": "deep_learning",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.85
+    },
+    {
+      "from": "tiny_equations",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.9
+    },
+    {
+      "from": "local_inference",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.75
+    },
+    {
+      "from": "math_stats",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.7
+    },
+    {
+      "from": "deep_learning",
+      "to": "viverbench_urop",
+      "strength": 0.9
+    },
+    {
+      "from": "nlp_llm",
+      "to": "viverbench_urop",
+      "strength": 0.8
+    },
+    {
+      "from": "computer_vision",
+      "to": "viverbench_urop",
+      "strength": 0.85
+    },
+    {
+      "from": "sutd",
+      "to": "viverbench_urop",
+      "strength": 0.8
+    },
+    {
+      "from": "local_inference",
+      "to": "vram_planner",
+      "strength": 0.95
+    },
+    {
+      "from": "python",
+      "to": "vram_planner",
+      "strength": 0.85
+    },
+    {
+      "from": "software_eng",
+      "to": "vram_planner",
+      "strength": 0.75
+    },
+    {
+      "from": "nlp_llm",
+      "to": "local_inference",
+      "strength": 0.95
+    },
+    {
+      "from": "mlops",
+      "to": "local_inference",
+      "strength": 0.9
+    },
+    {
+      "from": "cloud_devops",
+      "to": "local_inference",
+      "strength": 0.7
+    },
+    {
+      "from": "rag_agents",
+      "to": "local_inference",
+      "strength": 0.7
+    },
+    {
+      "from": "local_inference",
+      "to": "aegis_md",
+      "strength": 0.85
     }
   ]
 }
