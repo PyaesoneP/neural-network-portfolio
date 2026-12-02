@@ -22,11 +22,12 @@
           "id": "sutd",
           "name": "SUTD Computer Science",
           "icon": "fa-building-columns",
-          "description": "BEng in Computer Science & Design at Singapore University of Technology and Design. Trailblazers Scholar.",
+          "description": "BEng in Computer Science & Design at Singapore University of Technology and Design, enrolled Sep 2026. Trailblazers Scholar. UROP undergraduate researcher with Dr. Rui Cao on diffusion-VLM physics weakness.",
           "tags": [
             "SUTD",
             "CSD",
-            "Scholar"
+            "Scholar",
+            "UROP"
           ],
           "activation": 0.92,
           "year": 2026
@@ -170,10 +171,10 @@
           "id": "nlp_llm",
           "name": "NLP & LLMs",
           "icon": "fa-comments",
-          "description": "HuggingFace Transformers, Prompt Engineering, RAG pipelines. Quantized MedGemma 4B, Ollama inference. LLM safety evaluation.",
+          "description": "HuggingFace Transformers, prompt engineering, RAG and GraphRAG pipelines. Local LLM serving with Ollama, llama.cpp and vLLM using GGUF and EXL3 quantization. LLM safety evaluation.",
           "tags": [
             "HuggingFace",
-            "RAG",
+            "RAG / GraphRAG",
             "Transformers",
             "Ollama"
           ],
@@ -184,12 +185,12 @@
           "id": "computer_vision",
           "name": "Computer Vision",
           "icon": "fa-eye",
-          "description": "OpenCV, MediaPipe, real-time ASL recognition at sub-100ms latency. Hand-gesture ROI extraction, EfficientNet transfer learning at 99.8% accuracy.",
+          "description": "OpenCV, MediaPipe, real-time ASL recognition at sub-100ms latency. Hand-gesture ROI extraction, MobileNetV2 transfer learning at 99.54% held-out test accuracy, OCR/VLM evaluation with CER, IoU and Kendall's tau.",
           "tags": [
             "OpenCV",
             "MediaPipe",
-            "EfficientNet",
-            "99.8% Acc"
+            "MobileNetV2",
+            "OCR / VLM"
           ],
           "activation": 0.88,
           "year": 2025
@@ -333,17 +334,17 @@
         },
         {
           "id": "asl_classification",
-          "name": "ASL Classification",
+          "name": "ASL Recognition System",
           "icon": "fa-hands",
-          "description": "Real-time American Sign Language recognition. OpenCV + MediaPipe hand-gesture ROI extraction at sub-100ms. EfficientNet-B0 transfer learning: 99.8% test accuracy.",
+          "description": "Full-stack real-time ASL recognition: webcam to MediaPipe hand detection to MobileNetV2 classification (99.54% held-out test accuracy), with a FastAPI WebSocket backend, Docker deployment, and documented self-caught bugs like train/serve skew.",
           "tags": [
-            "99.8% Accuracy",
-            "EfficientNet",
-            "Real-Time",
-            "OpenCV"
+            "99.54% Test Acc",
+            "MobileNetV2",
+            "FastAPI",
+            "Real-Time"
           ],
           "activation": 0.94,
-          "year": 2025
+          "year": 2026
         },
         {
           "id": "devsecops_lta",
