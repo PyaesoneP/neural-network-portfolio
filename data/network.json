@@ -800,6 +800,136 @@
       "from": "devsecops_lta",
       "to": "ai_ctf",
       "strength": 0.6
+    },
+    {
+      "from": "sutd",
+      "to": "tiny_equations",
+      "strength": 0.7
+    },
+    {
+      "from": "software_eng",
+      "to": "tiny_equations",
+      "strength": 0.8
+    },
+    {
+      "from": "rag_agents",
+      "to": "tiny_equations",
+      "strength": 0.85
+    },
+    {
+      "from": "mlops",
+      "to": "tiny_equations",
+      "strength": 0.8
+    },
+    {
+      "from": "nlp_llm",
+      "to": "tinyq_v1",
+      "strength": 0.95
+    },
+    {
+      "from": "rag_agents",
+      "to": "tinyq_v1",
+      "strength": 0.95
+    },
+    {
+      "from": "tiny_equations",
+      "to": "tinyq_v1",
+      "strength": 0.9
+    },
+    {
+      "from": "software_eng",
+      "to": "tinyq_v1",
+      "strength": 0.8
+    },
+    {
+      "from": "llm_security",
+      "to": "tinyq_v1",
+      "strength": 0.7
+    },
+    {
+      "from": "computer_vision",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.9
+    },
+    {
+      "from": "deep_learning",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.85
+    },
+    {
+      "from": "tiny_equations",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.9
+    },
+    {
+      "from": "local_inference",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.75
+    },
+    {
+      "from": "math_stats",
+      "to": "ocr_vlm_benchmark",
+      "strength": 0.7
+    },
+    {
+      "from": "deep_learning",
+      "to": "viverbench_urop",
+      "strength": 0.9
+    },
+    {
+      "from": "nlp_llm",
+      "to": "viverbench_urop",
+      "strength": 0.8
+    },
+    {
+      "from": "computer_vision",
+      "to": "viverbench_urop",
+      "strength": 0.85
+    },
+    {
+      "from": "sutd",
+      "to": "viverbench_urop",
+      "strength": 0.8
+    },
+    {
+      "from": "local_inference",
+      "to": "vram_planner",
+      "strength": 0.95
+    },
+    {
+      "from": "python",
+      "to": "vram_planner",
+      "strength": 0.85
+    },
+    {
+      "from": "software_eng",
+      "to": "vram_planner",
+      "strength": 0.75
+    },
+    {
+      "from": "nlp_llm",
+      "to": "local_inference",
+      "strength": 0.95
+    },
+    {
+      "from": "mlops",
+      "to": "local_inference",
+      "strength": 0.9
+    },
+    {
+      "from": "cloud_devops",
+      "to": "local_inference",
+      "strength": 0.7
+    },
+    {
+      "from": "rag_agents",
+      "to": "local_inference",
+      "strength": 0.7
+    },
+    {
+      "from": "local_inference",
+      "to": "aegis_md",
+      "strength": 0.85
     }
   ]
 }
