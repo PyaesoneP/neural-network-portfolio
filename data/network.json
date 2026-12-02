@@ -282,6 +282,20 @@
           ],
           "activation": 0.85,
           "year": 2025
+        },
+        {
+          "id": "local_inference",
+          "name": "Local Inference & Quantization",
+          "icon": "fa-server",
+          "description": "Local LLM serving under VRAM constraints: GGUF/EXL3/Unsloth dynamic quantization, MoE expert offload, llama.cpp/Ollama/vLLM. Runs a 35B-total MoE at 4-bit on 12GB VRAM and benchmarks quantized models on agentic workloads.",
+          "tags": [
+            "GGUF / EXL3",
+            "MoE Serving",
+            "llama.cpp",
+            "Ollama"
+          ],
+          "activation": 0.93,
+          "year": 2026
         }
       ]
     },
@@ -372,6 +386,76 @@
           ],
           "activation": 0.84,
           "year": 2025
+        },
+        {
+          "id": "tiny_equations",
+          "name": "Tiny Equations Internship",
+          "icon": "fa-briefcase",
+          "description": "AI/ML Engineer Intern at a SUTD-incubated EdTech startup (Jun–Oct 2026). Tech lead of a 3-engineer team on TinyQ v1, ran the OCR/VLM production benchmark, and shipped part-level math grading segmentation with a backward-compatible API.",
+          "tags": [
+            "Tech Lead",
+            "EdTech",
+            "LLM Systems",
+            "Internship"
+          ],
+          "activation": 0.93,
+          "year": 2026
+        },
+        {
+          "id": "tinyq_v1",
+          "name": "TinyQ v1 Question Pipeline",
+          "icon": "fa-wand-magic-sparkles",
+          "description": "Concept-to-question generation pipeline delivered in 9 days as tech lead of 3 engineers: GraphRAG over a Neo4j skill graph, Gemini generation with fast/thinking split, server-side verification with SymPy, Supabase persistence. 37 issues, 30 PRs, test suite larger than the implementation.",
+          "tags": [
+            "GraphRAG",
+            "Neo4j",
+            "FastAPI",
+            "Tech Lead"
+          ],
+          "activation": 0.96,
+          "year": 2026
+        },
+        {
+          "id": "ocr_vlm_benchmark",
+          "name": "OCR/VLM Benchmark",
+          "icon": "fa-magnifying-glass-chart",
+          "description": "Empirical benchmark of 14 OCR/VLM candidates replacing a production Google Document AI pipeline: Qwen3-VL-4B run fully locally beat the baseline on handwriting CER (0.022 vs 0.108) and word-level IoU. Named the 'Truthfulness Confound' — VLMs silently auto-correct student errors before grading.",
+          "tags": [
+            "Qwen3-VL",
+            "CER / IoU",
+            "Benchmarking",
+            "EdTech"
+          ],
+          "activation": 0.9,
+          "year": 2026
+        },
+        {
+          "id": "viverbench_urop",
+          "name": "ViVerBench UROP Research",
+          "icon": "fa-flask",
+          "description": "UROP with Dr. Rui Cao (SUTD ISTD): diffusion-VLM vs autoregressive VLM on visual verification. Reproduced ICLR paper numbers (Qwen2.5-VL-7B 0.5824, OmniVerifier-7B 0.6265) and showed DiffusionVL's 0.0689 is format collapse with a 97% true-bias; chain-of-thought hurts both models.",
+          "tags": [
+            "Diffusion VLM",
+            "Benchmarking",
+            "ICLR",
+            "Research"
+          ],
+          "activation": 0.92,
+          "year": 2026
+        },
+        {
+          "id": "vram_planner",
+          "name": "VRAM Planner",
+          "icon": "fa-memory",
+          "description": "Zero-dependency Python tool (18.6k LOC) that predicts how any GGUF model fits on your GPU before loading: byte-level GGUF parsing, live VRAM/RAM reads, exact layer splits and MoE expert offload for dense/MoE/hybrid-SSM models, with measured-vs-estimated badges.",
+          "tags": [
+            "GGUF",
+            "MoE Offload",
+            "CLI + Web UI",
+            "Zero Deps"
+          ],
+          "activation": 0.9,
+          "year": 2026
         }
       ]
     }
