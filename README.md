@@ -16,13 +16,13 @@ An interactive 3D portfolio that visualizes skills, experiences, and projects as
 ## Features
 
 ### Core Experience
-- **Interactive 3D Neural Network:** 25 nodes across 5 layers with 68 connections.
+- **Interactive 3D Neural Network:** 31 nodes across 5 layers with 94 connections.
 - **Real-time Data Flow:** "Forward Pass" animation pulses through skill connections.
 - **Deep Linking:** Share direct links to specific nodes (`?node=id`).
 - **Dark/Light Mode:** OS preference detection with manual toggle and no theme flash.
 
 ### Discovery Tools
-- **Skill Path Tracer:** BFS shortest-path between any two nodes with 7 preset journeys; minimize to see the path on the 3D network.
+- **Skill Path Tracer:** BFS shortest-path between any two nodes with 9 preset journeys; minimize to see the path on the 3D network.
 - **Smart Search:** Filter nodes by name, tags, or description in real-time.
 - **Timeline View:** Chronological layout (2015–2026) with year markers.
 - **Activation Visualization:** Proficiency levels with animated gauges.
@@ -83,11 +83,11 @@ Upload to any static hosting provider: Vercel, Netlify, GitHub Pages, or Cloudfl
 
 ```
 neural-network-portfolio/
-├── index.html              # Shell — HTML markup (274 lines)
+├── index.html              # Shell — HTML markup (307 lines)
 ├── css/
-│   └── style.css           # All styles (2,100+ lines)
+│   └── style.css           # All styles (2,300+ lines)
 ├── js/
-│   └── main.js             # Three.js engine + UI logic (1,950+ lines)
+│   └── main.js             # Three.js engine + UI logic (2,000+ lines)
 ├── data/
 │   └── network.json        # Portfolio data — nodes, connections (editable)
 ├── assets/
@@ -164,8 +164,8 @@ The portfolio is organized into 5 layers:
 1. **Education & Background:** Medical (MBBS), SUTD CSD, SP Diploma, Resilience
 2. **Foundation Layer:** Python, Math & Stats, Software Eng, Cloud & DevOps, Cybersecurity
 3. **Core AI/ML Skills:** ML, Deep Learning, NLP & LLMs, Computer Vision, MLOps
-4. **Specialized Expertise:** Healthcare AI, LLM Security, RAG & Agents, DevSecOps, Cloud Architecture
-5. **Projects & Impact:** Aegis-MD, CNN from Scratch, CVD Modeling, ASL Classification, DevSecOps @ LTA, AI CTF
+4. **Specialized Expertise:** Healthcare AI, LLM Security, RAG & Agents, DevSecOps, Cloud Architecture, Local Inference & Quantization
+5. **Projects & Impact:** Aegis-MD, CNN from Scratch, CVD Modeling, ASL Recognition, DevSecOps @ LTA, AI CTF, Tiny Equations Internship, TinyQ v1, OCR/VLM Benchmark, ViVerBench UROP, VRAM Planner
 
 ## Resume → JSON Generator
 
