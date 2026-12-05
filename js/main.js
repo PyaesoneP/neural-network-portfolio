@@ -93,6 +93,12 @@
             if (wasMobile !== isMobile && renderer) recreateRenderer();
         });
 
+        // Respect prefers-reduced-motion for ambient canvas animation
+        // (CSS-side transitions are already covered by the media query)
+        const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let reducedMotion = reduceMotionMQ.matches;
+        reduceMotionMQ.addEventListener('change', (e) => { reducedMotion = e.matches; });
+
         // ============================================
         // INITIALIZATION
         // ============================================
@@ -1293,8 +1299,9 @@
                 updateTimelineVisibility();
             }
 
-            // Animate particles (reduced frequency on mobile)
-            if (particlesSystem && (!isMobile || Math.random() > 0.5)) {
+            // Animate particles (reduced frequency on mobile, off when
+            // the user prefers reduced motion)
+            if (particlesSystem && !reducedMotion && (!isMobile || Math.random() > 0.5)) {
                 const positions = particlesSystem.geometry.attributes.position.array;
                 for (let i = 0; i < positions.length; i += 3) {
                     positions[i + 1] += Math.sin(time + positions[i] * 0.01) * 0.003;
@@ -1372,8 +1379,8 @@
                 conn.mesh.material.opacity += (targetOpacity - conn.mesh.material.opacity) * 0.1;
             });
 
-            // Data packets (reduced on mobile)
-            if (Math.random() > (isMobile ? 0.99 : 0.97) && currentPath.length === 0) {
+            // Data packets (reduced on mobile, off for reduced motion)
+            if (!reducedMotion && Math.random() > (isMobile ? 0.99 : 0.97) && currentPath.length === 0) {
                 const randomConn = connections[Math.floor(Math.random() * connections.length)];
                 if (randomConn && randomConn.strength > 0.5) createDataPacket(randomConn);
             }
