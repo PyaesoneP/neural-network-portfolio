@@ -47,9 +47,57 @@
         let pathHighlightedNodes = [];
         let pathHighlightedConnections = [];
         
-        // Mobile detection
-        const isMobile = window.innerWidth < 768;
-        const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
+        // Mobile detection - reactive: rotation, window resize and tablet
+        // handoff re-evaluate instead of freezing the first-load viewport.
+        // (Renderer-side consequences are applied in applyViewportMode.)
+        const mobileMQ = window.matchMedia('(max-width: 767px)');
+        let isMobile = mobileMQ.matches;
+        let isTablet = !isMobile && window.innerWidth < 1024;
+
+        function applyViewportMode() {
+            if (!scene || !camera || !renderer) return;
+            scene.fog.density = isMobile ? 0.015 : 0.012;
+            camera.fov = isMobile ? 60 : 50;
+            camera.updateProjectionMatrix();
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            updateCameraFraming();
+        }
+
+        // antialias / powerPreference are context-creation options, so
+        // crossing the 768px breakpoint rebuilds the renderer once.
+        function recreateRenderer() {
+            const container = document.getElementById('canvas-container');
+            const old = renderer;
+            renderer = new THREE.WebGLRenderer({
+                antialias: !isMobile,
+                alpha: true,
+                powerPreference: isMobile ? 'low-power' : 'high-performance'
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            if (renderer.outputColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+            if (renderer.toneMapping !== undefined) renderer.toneMapping = THREE.NoToneMapping;
+            if (old && old.domElement && old.domElement.parentNode === container) {
+                container.replaceChild(renderer.domElement, old.domElement);
+            } else {
+                container.appendChild(renderer.domElement);
+            }
+            if (old) old.dispose();
+        }
+
+        mobileMQ.addEventListener('change', (e) => {
+            const wasMobile = isMobile;
+            isMobile = e.matches;
+            isTablet = !isMobile && window.innerWidth < 1024;
+            applyViewportMode();
+            if (wasMobile !== isMobile && renderer) recreateRenderer();
+        });
+
+        // Respect prefers-reduced-motion for ambient canvas animation
+        // (CSS-side transitions are already covered by the media query)
+        const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let reducedMotion = reduceMotionMQ.matches;
+        reduceMotionMQ.addEventListener('change', (e) => { reducedMotion = e.matches; });
 
         // ============================================
         // INITIALIZATION
@@ -75,21 +123,29 @@
             updateCameraPosition();
 
             const container = document.getElementById('canvas-container');
-            renderer = new THREE.WebGLRenderer({ 
-                antialias: !isMobile, // Disable antialiasing on mobile for performance
-                alpha: true,
-                powerPreference: isMobile ? 'low-power' : 'high-performance'
-            });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 2 : 2));
-            // Match color space and tone mapping to older Three.js defaults
-            if (renderer.outputColorSpace !== undefined) {
-                renderer.outputColorSpace = THREE.SRGBColorSpace;
+            try {
+                renderer = new THREE.WebGLRenderer({ 
+                    antialias: !isMobile, // Disable antialiasing on mobile for performance
+                    alpha: true,
+                    powerPreference: isMobile ? 'low-power' : 'high-performance'
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 2 : 2));
+                // Match color space and tone mapping to older Three.js defaults
+                if (renderer.outputColorSpace !== undefined) {
+                    renderer.outputColorSpace = THREE.SRGBColorSpace;
+                }
+                if (renderer.toneMapping !== undefined) {
+                    renderer.toneMapping = THREE.NoToneMapping;
+                }
+                container.appendChild(renderer.domElement);
+            } catch (err) {
+                // No WebGL (old device, disabled GPU, blocklisted driver):
+                // serve the same content as a plain list instead of a dead canvas
+                console.warn('WebGL unavailable, showing static fallback', err);
+                showWebGLFallback();
+                return;
             }
-            if (renderer.toneMapping !== undefined) {
-                renderer.toneMapping = THREE.NoToneMapping;
-            }
-            container.appendChild(renderer.domElement);
 
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2();
@@ -149,6 +205,10 @@
             setupBottomSheet();
             setupSearch();
             handleDeepLink();
+            setupPanelSwipe();
+
+            // Initial framing: in portrait mobile the network fits horizontally
+            updateCameraFraming();
 
             setTimeout(() => {
                 const loadingEl = document.getElementById('loading');
@@ -167,6 +227,39 @@
             }
         }
 
+        // Static list experience when WebGL cannot start (or, for the
+        // noscript path, the equivalent markup is baked into index.html)
+        function showWebGLFallback() {
+            document.body.classList.add('no-webgl');
+            const wrap = document.createElement('div');
+            wrap.className = 'webgl-fallback';
+            const heading = document.createElement('h2');
+            heading.textContent = 'This browser cannot render the 3D network';
+            wrap.appendChild(heading);
+            const note = document.createElement('p');
+            note.textContent = 'The interactive graph needs WebGL, which is disabled or unavailable here. Same content, as a list:';
+            wrap.appendChild(note);
+            appendNetworkLists(wrap);
+            document.getElementById('canvas-container').appendChild(wrap);
+            const loading = document.getElementById('loading');
+            if (loading) loading.classList.add('hidden');
+        }
+
+        function appendNetworkLists(parent) {
+            networkData.layers.forEach(layer => {
+                const h = document.createElement('h3');
+                h.textContent = layer.label;
+                parent.appendChild(h);
+                const ul = document.createElement('ul');
+                layer.nodes.forEach(n => {
+                    const li = document.createElement('li');
+                    li.textContent = n.name;
+                    ul.appendChild(li);
+                });
+                parent.appendChild(ul);
+            });
+        }
+
         // ============================================
         // MOBILE BOTTOM SHEET
         // ============================================
@@ -174,32 +267,70 @@
         function setupBottomSheet() {
             const sheet = document.getElementById('bottom-sheet');
             const handle = document.getElementById('sheet-handle');
-            let startY, isSheetDragging = false;
+            let startY, lastY, lastT, velocity, isSheetDragging = false;
 
             handle.addEventListener('touchstart', (e) => {
                 isSheetDragging = true;
-                startY = e.touches[0].clientY;
+                startY = lastY = e.touches[0].clientY;
+                lastT = Date.now();
+                velocity = 0;
             }, { passive: true });
 
             document.addEventListener('touchmove', (e) => {
                 if (!isSheetDragging) return;
-                const deltaY = startY - e.touches[0].clientY;
-                
-                if (deltaY < -30) {
-                    sheet.classList.remove('expanded');
-                } else if (deltaY > 30) {
-                    sheet.classList.add('expanded');
-                }
+                const y = e.touches[0].clientY;
+                const now = Date.now();
+                velocity = (lastY - y) / Math.max(1, now - lastT);
+                lastY = y;
+                lastT = now;
             }, { passive: true });
 
-            document.addEventListener('touchend', () => {
+            document.addEventListener('touchend', (e) => {
+                if (!isSheetDragging) return;
                 isSheetDragging = false;
+                const dy = startY - e.changedTouches[0].clientY;
+                if (velocity > 0.5) setSheetStop(sheetStop + 1);
+                else if (velocity < -0.5) setSheetStop(sheetStop - 1);
+                else if (dy > 30) setSheetStop(sheetStop + 1);
+                else if (dy < -30) setSheetStop(sheetStop - 1);
             });
         }
 
-        function toggleBottomSheet() {
+        // Three stops: 0 = peek (handle only), 1 = expanded, 2 = full height.
+        // Drag flicks move one stop; taps on the handle/header cycle.
+        let sheetStop = 0;
+
+        function setSheetStop(i) {
+            sheetStop = Math.max(0, Math.min(2, i));
             const sheet = document.getElementById('bottom-sheet');
-            sheet.classList.toggle('expanded');
+            sheet.classList.toggle('expanded', sheetStop >= 1);
+            sheet.classList.toggle('sheet-full', sheetStop >= 2);
+        }
+
+        function toggleBottomSheet() {
+            setSheetStop((sheetStop + 1) % 3);
+        }
+
+        // Swipe the info panel down (from its grab handle) to dismiss
+        function setupPanelSwipe() {
+            const panel = document.getElementById('info-panel');
+            const handle = panel.querySelector('.info-panel-handle');
+            if (!handle) return;
+            let startY = null;
+            handle.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+            handle.addEventListener('touchmove', (e) => {
+                if (startY === null) return;
+                const dy = e.touches[0].clientY - startY;
+                if (dy > 0) panel.style.transform = 'translateY(' + dy + 'px)';
+            }, { passive: true });
+            handle.addEventListener('touchend', (e) => {
+                const dy = startY === null ? 0 : e.changedTouches[0].clientY - startY;
+                panel.style.transform = '';
+                if (dy > 60) closePanel();
+                startY = null;
+            });
         }
 
         // ============================================
@@ -226,14 +357,14 @@
                 title: 'Forward Pass',
                 description: 'Expand the panel and tap Forward Pass to see data flow through my skills!',
                 target: '#bottom-sheet',
-                action: () => document.getElementById('bottom-sheet').classList.add('expanded')
+                action: () => setSheetStop(1)
             },
             {
                 icon: 'fa-route',
                 title: 'Trace Paths',
                 description: 'Use the path tracer button to see how any two skills connect.',
                 target: isMobile ? '#pathFab' : '#path-toggle-btn',
-                action: () => document.getElementById('bottom-sheet').classList.remove('expanded')
+                action: () => setSheetStop(0)
             },
             {
                 icon: 'fa-clock-rotate-left',
@@ -414,11 +545,11 @@
                 };
             }
             
-            // Show floating indicator on desktop; on mobile the bar itself is the indicator
+            // Show the minimized bar as the active-path indicator on all sizes
             if (minimizedBar) {
                 const label = document.getElementById('path-minimized-label');
                 if (label) label.textContent = `Path: ${currentPath.length} nodes`;
-                minimizedBar.style.display = window.innerWidth >= 768 ? 'flex' : 'none';
+                minimizedBar.style.display = 'flex';
             }
             // Keep FAB active since path is still active
         }
@@ -526,6 +657,10 @@
             });
             
             highlightPath(path);
+
+            // On phones the highlight plays on the canvas; tuck the panel
+            // away so the traced path stays visible through the bar
+            if (isMobile) setTimeout(() => minimizePathTracer(), 500);
         }
 
         function highlightPath(path) {
@@ -1205,8 +1340,9 @@
                 updateTimelineVisibility();
             }
 
-            // Animate particles (reduced frequency on mobile)
-            if (particlesSystem && (!isMobile || Math.random() > 0.5)) {
+            // Animate particles (reduced frequency on mobile, off when
+            // the user prefers reduced motion)
+            if (particlesSystem && !reducedMotion && (!isMobile || Math.random() > 0.5)) {
                 const positions = particlesSystem.geometry.attributes.position.array;
                 for (let i = 0; i < positions.length; i += 3) {
                     positions[i + 1] += Math.sin(time + positions[i] * 0.01) * 0.003;
@@ -1284,8 +1420,8 @@
                 conn.mesh.material.opacity += (targetOpacity - conn.mesh.material.opacity) * 0.1;
             });
 
-            // Data packets (reduced on mobile)
-            if (Math.random() > (isMobile ? 0.99 : 0.97) && currentPath.length === 0) {
+            // Data packets (reduced on mobile, off for reduced motion)
+            if (!reducedMotion && Math.random() > (isMobile ? 0.99 : 0.97) && currentPath.length === 0) {
                 const randomConn = connections[Math.floor(Math.random() * connections.length)];
                 if (randomConn && randomConn.strength > 0.5) createDataPacket(randomConn);
             }
@@ -1365,6 +1501,48 @@
             );
         }
 
+        // Portrait camera auto-fit: pull back until the network fits the
+        // horizontal FOV, which is the narrow axis on portrait phones.
+        // Returns the distance needed for the widest node from origin.
+        function isPortraitMobile() {
+            return isMobile && window.innerHeight > window.innerWidth;
+        }
+
+        function networkFitDistance(margin) {
+            margin = margin || 1.12;
+            if (!nodes.length) return null;
+            // Exact solve: camera sits at target + u*d with u the orbit unit
+            // vector; a node at depth (d - along) from the camera stays inside
+            // the frustum when margin*|lateral| <= depth * tan(halfFov/axis).
+            const ax = targetCameraAngleX, ay = targetCameraAngleY;
+            const ux = Math.sin(ax) * Math.cos(ay);
+            const uy = Math.sin(ay);
+            const uz = Math.cos(ax) * Math.cos(ay);
+            const rl = Math.hypot(ux, uz) || 1;
+            const rx = -uz / rl, rz = ux / rl;          // screen right
+            const fx = -ux, fy = -uy, fz = -uz;         // forward (camera->target)
+            const upx = fy * rz - fz * 0, upy = fz * rx - fx * rz, upz = fx * 0 - fy * rx; // cross(forward, right)
+            const tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+            const tanX = tanY * camera.aspect;
+            let d = 10;
+            nodes.forEach(n => {
+                const p = n.userData.basePosition;
+                const along = p.x * ux + p.y * uy + p.z * uz;
+                const latR = Math.abs(p.x * rx + p.z * rz);
+                const latU = Math.abs(p.x * upx + p.y * upy + p.z * upz);
+                d = Math.max(d, along + margin * latR / tanX, along + margin * latU / tanY);
+            });
+            return Math.min(80, Math.max(10, d));
+        }
+
+        function updateCameraFraming() {
+            if (!camera || currentView !== 'network') return;
+            if (isPortraitMobile()) {
+                const d = networkFitDistance();
+                if (d) targetCameraDistance = d;
+            }
+        }
+
         function updateCameraPosition() {
             camera.position.x = cameraTarget.x + Math.sin(cameraAngleX) * Math.cos(cameraAngleY) * cameraDistance;
             camera.position.y = cameraTarget.y + Math.sin(cameraAngleY) * cameraDistance;
@@ -1403,6 +1581,7 @@
                 targetCameraTarget.set(0, 0, 0);
                 targetCameraDistance = isMobile ? 42 : 38;
                 targetCameraAngleY = 0.2;
+                updateCameraFraming();
             }
         }
 
@@ -1482,6 +1661,11 @@
                 return;
             }
             
+            // A tap fires a synthetic click right after touchend; without this
+            // guard the "close on backdrop click" rule below dismisses the
+            // panel that the tap itself just opened
+            if (Date.now() - lastTouchEndTime < 700) return;
+            
             // If panel is open and user clicks the canvas backdrop (not a node), close the panel
             const panelOpen = document.getElementById('info-panel').classList.contains('open');
             if (panelOpen && !hoveredNode) {
@@ -1505,6 +1689,7 @@
         // Touch handlers
         let touchStartPos = { x: 0, y: 0 }, lastTouchDistance = 0, isTouchDragging = false;
         let touchStartTime = 0;
+        let lastTouchEndTime = 0;
 
         function onTouchStart(event) {
             if (event.touches.length === 1) {
@@ -1539,6 +1724,7 @@
         }
 
         function onTouchEnd(event) {
+            lastTouchEndTime = Date.now();
             const touchDuration = Date.now() - touchStartTime;
             
             if (!isTouchDragging && touchDuration < 300 && event.changedTouches.length === 1) {
@@ -1546,14 +1732,35 @@
                 mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
                 mouse.y = -(touch.clientY / window.innerHeight) * 2 + 1;
                 raycaster.setFromCamera(mouse, camera);
-                const intersects = raycaster.intersectObjects(nodes);
-                if (intersects.length > 0) {
-                    selectedNode = intersects[0].object;
+                let hit = raycaster.intersectObjects(nodes)[0];
+                // Small spheres are hard to hit with a fingertip: fall back
+                // to the nearest node within 28px of the tap on screen
+                if (!hit) {
+                    const near = nearestNodeToScreen(touch.clientX, touch.clientY, 28);
+                    if (near) hit = { object: near };
+                }
+                if (hit) {
+                    selectedNode = hit.object;
                     openPanel(selectedNode.userData);
                     focusOnNode(selectedNode);
                 }
             }
             isTouchDragging = false;
+        }
+
+        // Screen-space nearest-node lookup for forgiving tap targets
+        function nearestNodeToScreen(clientX, clientY, maxPx) {
+            const v = new THREE.Vector3();
+            let best = null, bestD = maxPx;
+            for (const n of nodes) {
+                v.copy(n.position).project(camera);
+                if (v.z >= 1 || v.z <= -1) continue;
+                const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+                const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+                const d = Math.hypot(sx - clientX, sy - clientY);
+                if (d < bestD) { bestD = d; best = n; }
+            }
+            return best;
         }
 
         function getTouchDistance(touches) {
@@ -1606,6 +1813,7 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            updateCameraFraming();
         }
 
         // ============================================
@@ -1742,6 +1950,7 @@
                 targetCameraTarget.set(0, 0, 0);
                 targetCameraDistance = isMobile ? 42 : 38;
                 targetCameraAngleY = 0.2;
+                updateCameraFraming();
             }
             targetCameraAngleX = 0;
         }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Pyae Sone | Neural Network Portfolio</title>
     <meta name="description" content="Interactive 3D neural network portfolio of Pyae Sone - AI/ML Engineer, from medical background to tech innovator.">
     
@@ -15,20 +15,38 @@
                    img-src 'self' data:;
                    connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net;">
     
-    <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
+    <!-- Favicon / touch icons -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <meta name="theme-color" content="#030305" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+
+    <!-- Social meta -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pyae Sone | Neural Network Portfolio">
+    <meta property="og:description" content="Interactive 3D neural network portfolio: explore my skills, projects and the journey from medicine to AI engineering.">
+    <meta property="og:url" content="https://pyaesonep.github.io/neural-network-portfolio/">
+    <meta property="og:image" content="https://pyaesonep.github.io/neural-network-portfolio/assets/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pyae Sone | Neural Network Portfolio">
+    <meta name="twitter:description" content="Interactive 3D neural network portfolio: explore my skills, projects and the journey from medicine to AI engineering.">
+    <meta name="twitter:image" content="https://pyaesonep.github.io/neural-network-portfolio/assets/og-image.png">
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
     
-    <!-- Icons with SRI -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-          integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <!-- Icons: local subset of Font Awesome 6.4.0 (the 26 glyphs this site
+         uses; css/fa-subset.css is extracted from the official all.min.css).
+         Webfonts still served from cdnjs. -->
+    <link rel="stylesheet" href="css/fa-subset.css">
     
-    <!-- Three.js 0.160.0 with SRI -->
+    <!-- Three.js 0.160.0 with SRI; fetched at high priority since the whole
+         scene depends on it -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+            fetchpriority="high"
             integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
 
     <link rel="stylesheet" href="css/style.css">
@@ -87,6 +105,59 @@
 
     <!-- Canvas -->
     <div id="canvas-container"></div>
+
+    <noscript>
+        <div class="webgl-fallback">
+            <h2>JavaScript is disabled</h2>
+            <p>The interactive 3D network needs JavaScript. Here is the same content as a list:</p>
+            <h3>Education &amp; Background</h3>
+            <ul>
+                <li>Medical Background</li>
+                <li>SUTD Computer Science</li>
+                <li>SP Computer Engineering</li>
+                <li>Resilience &amp; Drive</li>
+            </ul>
+            <h3>Foundation Layer</h3>
+            <ul>
+                <li>Python</li>
+                <li>Math &amp; Statistics</li>
+                <li>Software Engineering</li>
+                <li>Cloud &amp; DevOps</li>
+                <li>Cybersecurity</li>
+            </ul>
+            <h3>Core AI/ML Skills</h3>
+            <ul>
+                <li>Machine Learning</li>
+                <li>Deep Learning</li>
+                <li>NLP &amp; LLMs</li>
+                <li>Computer Vision</li>
+                <li>MLOps &amp; Deployment</li>
+            </ul>
+            <h3>Specialized Expertise</h3>
+            <ul>
+                <li>Healthcare AI</li>
+                <li>LLM Security</li>
+                <li>RAG &amp; AI Agents</li>
+                <li>DevSecOps</li>
+                <li>Cloud Architecture</li>
+                <li>Local Inference &amp; Quantization</li>
+            </ul>
+            <h3>Projects &amp; Impact</h3>
+            <ul>
+                <li>Aegis-MD Triage Engine</li>
+                <li>CNN from Scratch</li>
+                <li>CVD Risk Modeling</li>
+                <li>ASL Recognition System</li>
+                <li>DevSecOps @ LTA</li>
+                <li>Singapore AI CTF</li>
+                <li>Tiny Equations Internship</li>
+                <li>TinyQ v1 Question Pipeline</li>
+                <li>OCR/VLM Benchmark</li>
+                <li>ViVerBench UROP Research</li>
+                <li>VRAM Planner</li>
+            </ul>
+        </div>
+    </noscript>
 
     <!-- UI Layer -->
     <div id="ui-layer">

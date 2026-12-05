@@ -430,6 +430,11 @@
             transform: translateY(0);
         }
 
+        /* Third drag stop: nearly full-height sheet for reading panel content */
+        .bottom-sheet.sheet-full {
+            max-height: 92vh;
+        }
+
         .bottom-sheet-handle {
             width: 36px;
             height: 4px;
@@ -992,12 +997,8 @@
             display: none;
         }
 
-        /* Hide the floating indicator on mobile — the minimized bar itself serves as indicator */
-        @media (max-width: 767px) {
-            .path-minimized-indicator {
-                display: none !important;
-            }
-        }
+        /* On mobile the minimized bar doubles as the active-path indicator
+           (floating desktop indicator and bar share one element) */
 
         /* Floating minimized indicator bar */
         .path-minimized-indicator {
@@ -1035,12 +1036,18 @@
 
         .preset-paths {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             gap: 0.3rem;
             margin-bottom: var(--spacing-md);
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 0.35rem;
         }
 
         .preset-path-btn {
+            flex: 0 0 auto;
+            scroll-snap-align: start;
             padding: 0.55rem 0.7rem;
             background: var(--bg-secondary);
             border: 1px solid var(--border);
@@ -2298,4 +2305,54 @@
                 line-height: 1.6;
                 margin-bottom: var(--spacing-md);
             }
+        }
+
+        /* ===== Static fallback (no WebGL / no JavaScript) ===== */
+        .webgl-fallback {
+            position: fixed;
+            inset: 0;
+            overflow-y: auto;
+            z-index: 5;
+            background: var(--bg-primary);
+            padding: calc(var(--spacing-lg) + var(--safe-top)) var(--spacing-lg) calc(96px + var(--safe-bottom));
+        }
+        .webgl-fallback h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .webgl-fallback p { color: var(--text-secondary); margin-bottom: 1.25rem; max-width: 60ch; }
+        .webgl-fallback h3 {
+            margin: 1.1rem 0 0.45rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .webgl-fallback ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .webgl-fallback li {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.85rem;
+        }
+        body.no-webgl .fab-container,
+        body.no-webgl .bottom-sheet,
+        body.no-webgl .stats-bar { display: none; }
+
+        /* ===== Touch-device adjustments ===== */
+        /* Keyboard shortcut hints are meaningless without a keyboard;
+           they were inflating the bottom sheet on phones */
+        @media (hover: none) and (pointer: coarse) {
+            .keyboard-hints { display: none; }
+            /* 44px minimum tap target floor (WCAG 2.5.5 / iOS HIG) */
+            .icon-btn { width: 44px; height: 44px; }
+        }
+
+        /* Landscape phones: vertical room is the scarce axis; compact the
+           chrome so the 3D canvas keeps most of the screen */
+        @media (orientation: landscape) and (max-height: 480px) {
+            .logo-section h1 { font-size: 1.05rem; }
+            .bottom-sheet { max-height: 72vh; }
+            .bottom-sheet.sheet-full { max-height: 90vh; }
+            .fab-container { flex-direction: row; bottom: calc(10px + var(--safe-bottom)); }
+            .stats-bar { display: none; }
         }

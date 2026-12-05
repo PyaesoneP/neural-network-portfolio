@@ -9,9 +9,9 @@ An interactive 3D portfolio that visualizes skills, experiences, and projects as
 
 ## Preview
 
-![General Features Demo](assets/nn-portfolio.gif)
+[![General Features Demo](assets/nn-portfolio_poster.jpg)](assets/nn-portfolio.webm)
 
-![Pathfinder Demo](assets/nn-portfolio_pathfinder.gif)
+[![Pathfinder Demo](assets/nn-portfolio_pathfinder_poster.jpg)](assets/nn-portfolio_pathfinder.webm)
 
 ## Features
 
@@ -91,8 +91,8 @@ neural-network-portfolio/
 ├── data/
 │   └── network.json        # Portfolio data — nodes, connections (editable)
 ├── assets/
-│   ├── nn-portfolio.gif          # General features demo
-│   └── nn-portfolio_pathfinder.gif # Pathfinder demo
+│   ├── nn-portfolio.webm           # General features demo (+ poster jpg)
+│   └── nn-portfolio_pathfinder.webm # Pathfinder demo (+ poster jpg)
 ├── scripts/
 │   └── resume_to_network.py # Resume → JSON generator (Python)
 ├── DATA.md                 # Human-readable data reference
