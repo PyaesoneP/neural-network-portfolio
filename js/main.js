@@ -169,9 +169,9 @@
             createGrid();
             buildNetwork();
             createBackgroundParticles();
-            if (!isMobile) {
-                createTimelineMarkers();
-            }
+            // Year markers cost six canvas sprites; gating them behind
+            // !isMobile left the timeline view with no years at all on phones
+            createTimelineMarkers();
             updateLegendColors();
             populatePathSelectors();
 
@@ -1340,9 +1340,9 @@
 
             updateCameraPosition();
             
-            if (!isMobile) {
-                updateTimelineVisibility();
-            }
+            // Cheap lerp over 6 lines + 6 sprites; gating it on desktop left
+            // mobile year markers stuck at opacity 0
+            updateTimelineVisibility();
 
             // Animate particles (reduced frequency on mobile, off when
             // the user prefers reduced motion)

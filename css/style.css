@@ -997,7 +997,10 @@
         }
 
         .path-tracer.minimized > *:not(.path-tracer-header) {
-            display: none;
+            /* !important: tracePath() sets style.display inline on .path-result,
+               which otherwise outranks this rule and keeps the results list
+               alive inside the minimized bar */
+            display: none !important;
         }
 
         /* On mobile the minimized bar doubles as the active-path indicator
@@ -2354,6 +2357,49 @@
            hints survived there; hide them on narrow viewports as well */
         @media (max-width: 767px) {
             .keyboard-hints { display: none; }
+
+            /* The minimized tracer bar doubles as the indicator on mobile and
+               its header taps to restore; the floating desktop pill would
+               just overlap it */
+            .path-minimized-indicator { display: none !important; }
+
+            /* The minimized tracer bar sits over the logo on phones;
+               translucent glass ghosts it, so keep the bar opaque here */
+            .path-tracer.minimized {
+                background: var(--bg-secondary);
+            }
+
+            /* Timeline years: scrollable chip strip above the sheet peek */
+            .timeline-bar.visible {
+                display: flex;
+                position: fixed;
+                left: 0.75rem;
+                right: 0.75rem;
+                bottom: calc(var(--safe-bottom) + 4.75rem);
+                gap: 0.4rem;
+                overflow-x: auto;
+                padding: 0.5rem 0.75rem;
+                z-index: 120;
+                scroll-snap-type: x proximity;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .timeline-bar.visible .timeline-year {
+                flex: 0 0 auto;
+                scroll-snap-align: start;
+                padding: 0.45rem 0.8rem;
+                border-radius: 8px;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--text-secondary);
+                background: var(--bg-secondary);
+                border: 1px solid var(--border);
+            }
+
+            .timeline-bar.visible .timeline-year.active {
+                color: var(--primary);
+                border-color: var(--primary);
+            }
         }
 
         /* Landscape phones: vertical room is the scarce axis; compact the
