@@ -307,8 +307,12 @@
             sheet.classList.toggle('sheet-full', sheetStop >= 2);
         }
 
+        // Tap toggles peek <-> expanded. The full-height stop is only
+        // reached by flicking up: cycling through it on tap made "collapse"
+        // feel like two taps, because expanded and full look the same when
+        // content is shorter than the max-height cap.
         function toggleBottomSheet() {
-            setSheetStop((sheetStop + 1) % 3);
+            setSheetStop(sheetStop > 0 ? 0 : 1);
         }
 
         // Swipe the info panel down (from its grab handle) to dismiss
