@@ -220,32 +220,70 @@
         function setupBottomSheet() {
             const sheet = document.getElementById('bottom-sheet');
             const handle = document.getElementById('sheet-handle');
-            let startY, isSheetDragging = false;
+            let startY, lastY, lastT, velocity, isSheetDragging = false;
 
             handle.addEventListener('touchstart', (e) => {
                 isSheetDragging = true;
-                startY = e.touches[0].clientY;
+                startY = lastY = e.touches[0].clientY;
+                lastT = Date.now();
+                velocity = 0;
             }, { passive: true });
 
             document.addEventListener('touchmove', (e) => {
                 if (!isSheetDragging) return;
-                const deltaY = startY - e.touches[0].clientY;
-                
-                if (deltaY < -30) {
-                    sheet.classList.remove('expanded');
-                } else if (deltaY > 30) {
-                    sheet.classList.add('expanded');
-                }
+                const y = e.touches[0].clientY;
+                const now = Date.now();
+                velocity = (lastY - y) / Math.max(1, now - lastT);
+                lastY = y;
+                lastT = now;
             }, { passive: true });
 
-            document.addEventListener('touchend', () => {
+            document.addEventListener('touchend', (e) => {
+                if (!isSheetDragging) return;
                 isSheetDragging = false;
+                const dy = startY - e.changedTouches[0].clientY;
+                if (velocity > 0.5) setSheetStop(sheetStop + 1);
+                else if (velocity < -0.5) setSheetStop(sheetStop - 1);
+                else if (dy > 30) setSheetStop(sheetStop + 1);
+                else if (dy < -30) setSheetStop(sheetStop - 1);
             });
         }
 
-        function toggleBottomSheet() {
+        // Three stops: 0 = peek (handle only), 1 = expanded, 2 = full height.
+        // Drag flicks move one stop; taps on the handle/header cycle.
+        let sheetStop = 0;
+
+        function setSheetStop(i) {
+            sheetStop = Math.max(0, Math.min(2, i));
             const sheet = document.getElementById('bottom-sheet');
-            sheet.classList.toggle('expanded');
+            sheet.classList.toggle('expanded', sheetStop >= 1);
+            sheet.classList.toggle('sheet-full', sheetStop >= 2);
+        }
+
+        function toggleBottomSheet() {
+            setSheetStop((sheetStop + 1) % 3);
+        }
+
+        // Swipe the info panel down (from its grab handle) to dismiss
+        function setupPanelSwipe() {
+            const panel = document.getElementById('info-panel');
+            const handle = panel.querySelector('.info-panel-handle');
+            if (!handle) return;
+            let startY = null;
+            handle.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+            handle.addEventListener('touchmove', (e) => {
+                if (startY === null) return;
+                const dy = e.touches[0].clientY - startY;
+                if (dy > 0) panel.style.transform = 'translateY(' + dy + 'px)';
+            }, { passive: true });
+            handle.addEventListener('touchend', (e) => {
+                const dy = startY === null ? 0 : e.changedTouches[0].clientY - startY;
+                panel.style.transform = '';
+                if (dy > 60) closePanel();
+                startY = null;
+            });
         }
 
         // ============================================
@@ -272,14 +310,14 @@
                 title: 'Forward Pass',
                 description: 'Expand the panel and tap Forward Pass to see data flow through my skills!',
                 target: '#bottom-sheet',
-                action: () => document.getElementById('bottom-sheet').classList.add('expanded')
+                action: () => setSheetStop(1)
             },
             {
                 icon: 'fa-route',
                 title: 'Trace Paths',
                 description: 'Use the path tracer button to see how any two skills connect.',
                 target: isMobile ? '#pathFab' : '#path-toggle-btn',
-                action: () => document.getElementById('bottom-sheet').classList.remove('expanded')
+                action: () => setSheetStop(0)
             },
             {
                 icon: 'fa-clock-rotate-left',

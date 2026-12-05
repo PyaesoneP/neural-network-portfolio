@@ -430,6 +430,11 @@
             transform: translateY(0);
         }
 
+        /* Third drag stop: nearly full-height sheet for reading panel content */
+        .bottom-sheet.sheet-full {
+            max-height: 92vh;
+        }
+
         .bottom-sheet-handle {
             width: 36px;
             height: 4px;
