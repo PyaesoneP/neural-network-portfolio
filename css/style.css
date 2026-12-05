@@ -409,42 +409,47 @@
            ============================================ */
         .bottom-sheet {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: calc(var(--safe-bottom) + 10px);
+            left: 10px;
+            right: 10px;
             background: var(--bg-glass);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid var(--border);
-            border-radius: 20px 20px 0 0;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
             z-index: 100;
             max-height: 45vh;
+            height: 84px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transform: translateY(calc(100% - 64px - var(--safe-bottom)));
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] .bottom-sheet {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .bottom-sheet.expanded {
-            transform: translateY(0);
+            height: 45vh;
         }
 
         /* Third drag stop: nearly full-height sheet for reading panel content.
            Explicit height (not just max-height) so flicking up to it is
            visibly different from the expanded stop. */
         .bottom-sheet.sheet-full {
-            max-height: 92vh;
             height: 92vh;
+            max-height: 92vh;
         }
 
         .bottom-sheet-handle {
-            width: 36px;
+            width: 40px;
             height: 4px;
             background: var(--text-muted);
             border-radius: 2px;
             margin: var(--spacing-md) auto var(--spacing-xs);
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -490,7 +495,7 @@
             height: 40px;
             min-width: 44px;
             min-height: 44px;
-            border-radius: 8px;
+            border-radius: 50%;
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             color: var(--text-muted);
@@ -2014,12 +2019,17 @@
                 bottom: var(--spacing-md);
                 width: 320px;
                 max-height: none;
+                height: auto;
                 border-radius: 20px;
                 transform: none;
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
             }
+
+            /* Full-height sidebar here; the mobile per-state heights do not apply */
+            .bottom-sheet.expanded,
+            .bottom-sheet.sheet-full { height: auto; }
 
             .bottom-sheet .sheet-content { 
                 display: block;
