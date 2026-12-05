@@ -1510,16 +1510,29 @@
 
         function networkFitDistance(margin) {
             margin = margin || 1.12;
-            let maxR = 0;
+            if (!nodes.length) return null;
+            // Exact solve: camera sits at target + u*d with u the orbit unit
+            // vector; a node at depth (d - along) from the camera stays inside
+            // the frustum when margin*|lateral| <= depth * tan(halfFov/axis).
+            const ax = targetCameraAngleX, ay = targetCameraAngleY;
+            const ux = Math.sin(ax) * Math.cos(ay);
+            const uy = Math.sin(ay);
+            const uz = Math.cos(ax) * Math.cos(ay);
+            const rl = Math.hypot(ux, uz) || 1;
+            const rx = -uz / rl, rz = ux / rl;          // screen right
+            const fx = -ux, fy = -uy, fz = -uz;         // forward (camera->target)
+            const upx = fy * rz - fz * 0, upy = fz * rx - fx * rz, upz = fx * 0 - fy * rx; // cross(forward, right)
+            const tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+            const tanX = tanY * camera.aspect;
+            let d = 10;
             nodes.forEach(n => {
                 const p = n.userData.basePosition;
-                maxR = Math.max(maxR, Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z));
+                const along = p.x * ux + p.y * uy + p.z * uz;
+                const latR = Math.abs(p.x * rx + p.z * rz);
+                const latU = Math.abs(p.x * upx + p.y * upy + p.z * upz);
+                d = Math.max(d, along + margin * latR / tanX, along + margin * latU / tanY);
             });
-            if (maxR === 0) return null;
-            const fovY = THREE.MathUtils.degToRad(camera.fov);
-            const fovX = 2 * Math.atan(Math.tan(fovY / 2) * camera.aspect);
-            const half = Math.max(fovY, fovX) / 2;
-            return Math.min(70, Math.max(10, (maxR * margin) / Math.tan(half)));
+            return Math.min(80, Math.max(10, d));
         }
 
         function updateCameraFraming() {
@@ -1648,6 +1661,11 @@
                 return;
             }
             
+            // A tap fires a synthetic click right after touchend; without this
+            // guard the "close on backdrop click" rule below dismisses the
+            // panel that the tap itself just opened
+            if (Date.now() - lastTouchEndTime < 700) return;
+            
             // If panel is open and user clicks the canvas backdrop (not a node), close the panel
             const panelOpen = document.getElementById('info-panel').classList.contains('open');
             if (panelOpen && !hoveredNode) {
@@ -1671,6 +1689,7 @@
         // Touch handlers
         let touchStartPos = { x: 0, y: 0 }, lastTouchDistance = 0, isTouchDragging = false;
         let touchStartTime = 0;
+        let lastTouchEndTime = 0;
 
         function onTouchStart(event) {
             if (event.touches.length === 1) {
@@ -1705,6 +1724,7 @@
         }
 
         function onTouchEnd(event) {
+            lastTouchEndTime = Date.now();
             const touchDuration = Date.now() - touchStartTime;
             
             if (!isTouchDragging && touchDuration < 300 && event.changedTouches.length === 1) {
