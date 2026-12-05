@@ -1660,14 +1660,35 @@
                 mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
                 mouse.y = -(touch.clientY / window.innerHeight) * 2 + 1;
                 raycaster.setFromCamera(mouse, camera);
-                const intersects = raycaster.intersectObjects(nodes);
-                if (intersects.length > 0) {
-                    selectedNode = intersects[0].object;
+                let hit = raycaster.intersectObjects(nodes)[0];
+                // Small spheres are hard to hit with a fingertip: fall back
+                // to the nearest node within 28px of the tap on screen
+                if (!hit) {
+                    const near = nearestNodeToScreen(touch.clientX, touch.clientY, 28);
+                    if (near) hit = { object: near };
+                }
+                if (hit) {
+                    selectedNode = hit.object;
                     openPanel(selectedNode.userData);
                     focusOnNode(selectedNode);
                 }
             }
             isTouchDragging = false;
+        }
+
+        // Screen-space nearest-node lookup for forgiving tap targets
+        function nearestNodeToScreen(clientX, clientY, maxPx) {
+            const v = new THREE.Vector3();
+            let best = null, bestD = maxPx;
+            for (const n of nodes) {
+                v.copy(n.position).project(camera);
+                if (v.z >= 1 || v.z <= -1) continue;
+                const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+                const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+                const d = Math.hypot(sx - clientX, sy - clientY);
+                if (d < bestD) { bestD = d; best = n; }
+            }
+            return best;
         }
 
         function getTouchDistance(touches) {
