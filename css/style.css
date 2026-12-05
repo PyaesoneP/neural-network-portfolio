@@ -2307,6 +2307,37 @@
             }
         }
 
+        /* ===== Static fallback (no WebGL / no JavaScript) ===== */
+        .webgl-fallback {
+            position: fixed;
+            inset: 0;
+            overflow-y: auto;
+            z-index: 5;
+            background: var(--bg-primary);
+            padding: calc(var(--spacing-lg) + var(--safe-top)) var(--spacing-lg) calc(96px + var(--safe-bottom));
+        }
+        .webgl-fallback h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .webgl-fallback p { color: var(--text-secondary); margin-bottom: 1.25rem; max-width: 60ch; }
+        .webgl-fallback h3 {
+            margin: 1.1rem 0 0.45rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .webgl-fallback ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .webgl-fallback li {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.85rem;
+        }
+        body.no-webgl .fab-container,
+        body.no-webgl .bottom-sheet,
+        body.no-webgl .stats-bar { display: none; }
+
         /* ===== Touch-device adjustments ===== */
         /* Keyboard shortcut hints are meaningless without a keyboard;
            they were inflating the bottom sheet on phones */

@@ -123,21 +123,29 @@
             updateCameraPosition();
 
             const container = document.getElementById('canvas-container');
-            renderer = new THREE.WebGLRenderer({ 
-                antialias: !isMobile, // Disable antialiasing on mobile for performance
-                alpha: true,
-                powerPreference: isMobile ? 'low-power' : 'high-performance'
-            });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 2 : 2));
-            // Match color space and tone mapping to older Three.js defaults
-            if (renderer.outputColorSpace !== undefined) {
-                renderer.outputColorSpace = THREE.SRGBColorSpace;
+            try {
+                renderer = new THREE.WebGLRenderer({ 
+                    antialias: !isMobile, // Disable antialiasing on mobile for performance
+                    alpha: true,
+                    powerPreference: isMobile ? 'low-power' : 'high-performance'
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 2 : 2));
+                // Match color space and tone mapping to older Three.js defaults
+                if (renderer.outputColorSpace !== undefined) {
+                    renderer.outputColorSpace = THREE.SRGBColorSpace;
+                }
+                if (renderer.toneMapping !== undefined) {
+                    renderer.toneMapping = THREE.NoToneMapping;
+                }
+                container.appendChild(renderer.domElement);
+            } catch (err) {
+                // No WebGL (old device, disabled GPU, blocklisted driver):
+                // serve the same content as a plain list instead of a dead canvas
+                console.warn('WebGL unavailable, showing static fallback', err);
+                showWebGLFallback();
+                return;
             }
-            if (renderer.toneMapping !== undefined) {
-                renderer.toneMapping = THREE.NoToneMapping;
-            }
-            container.appendChild(renderer.domElement);
 
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2();
@@ -217,6 +225,39 @@
             if (!isMobile) {
                 typeWriterEffect();
             }
+        }
+
+        // Static list experience when WebGL cannot start (or, for the
+        // noscript path, the equivalent markup is baked into index.html)
+        function showWebGLFallback() {
+            document.body.classList.add('no-webgl');
+            const wrap = document.createElement('div');
+            wrap.className = 'webgl-fallback';
+            const heading = document.createElement('h2');
+            heading.textContent = 'This browser cannot render the 3D network';
+            wrap.appendChild(heading);
+            const note = document.createElement('p');
+            note.textContent = 'The interactive graph needs WebGL, which is disabled or unavailable here. Same content, as a list:';
+            wrap.appendChild(note);
+            appendNetworkLists(wrap);
+            document.getElementById('canvas-container').appendChild(wrap);
+            const loading = document.getElementById('loading');
+            if (loading) loading.classList.add('hidden');
+        }
+
+        function appendNetworkLists(parent) {
+            networkData.layers.forEach(layer => {
+                const h = document.createElement('h3');
+                h.textContent = layer.label;
+                parent.appendChild(h);
+                const ul = document.createElement('ul');
+                layer.nodes.forEach(n => {
+                    const li = document.createElement('li');
+                    li.textContent = n.name;
+                    ul.appendChild(li);
+                });
+                parent.appendChild(ul);
+            });
         }
 
         // ============================================
