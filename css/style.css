@@ -430,9 +430,12 @@
             transform: translateY(0);
         }
 
-        /* Third drag stop: nearly full-height sheet for reading panel content */
+        /* Third drag stop: nearly full-height sheet for reading panel content.
+           Explicit height (not just max-height) so flicking up to it is
+           visibly different from the expanded stop. */
         .bottom-sheet.sheet-full {
             max-height: 92vh;
+            height: 92vh;
         }
 
         .bottom-sheet-handle {
@@ -2345,6 +2348,12 @@
             .keyboard-hints { display: none; }
             /* 44px minimum tap target floor (WCAG 2.5.5 / iOS HIG) */
             .icon-btn { width: 44px; height: 44px; }
+        }
+
+        /* Samsung Browser did not reliably match (pointer: coarse), so the
+           hints survived there; hide them on narrow viewports as well */
+        @media (max-width: 767px) {
+            .keyboard-hints { display: none; }
         }
 
         /* Landscape phones: vertical room is the scarce axis; compact the
