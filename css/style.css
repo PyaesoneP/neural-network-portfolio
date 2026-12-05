@@ -997,12 +997,8 @@
             display: none;
         }
 
-        /* Hide the floating indicator on mobile — the minimized bar itself serves as indicator */
-        @media (max-width: 767px) {
-            .path-minimized-indicator {
-                display: none !important;
-            }
-        }
+        /* On mobile the minimized bar doubles as the active-path indicator
+           (floating desktop indicator and bar share one element) */
 
         /* Floating minimized indicator bar */
         .path-minimized-indicator {
@@ -1040,12 +1036,18 @@
 
         .preset-paths {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             gap: 0.3rem;
             margin-bottom: var(--spacing-md);
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 0.35rem;
         }
 
         .preset-path-btn {
+            flex: 0 0 auto;
+            scroll-snap-align: start;
             padding: 0.55rem 0.7rem;
             background: var(--bg-secondary);
             border: 1px solid var(--border);

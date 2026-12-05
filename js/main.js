@@ -498,11 +498,11 @@
                 };
             }
             
-            // Show floating indicator on desktop; on mobile the bar itself is the indicator
+            // Show the minimized bar as the active-path indicator on all sizes
             if (minimizedBar) {
                 const label = document.getElementById('path-minimized-label');
                 if (label) label.textContent = `Path: ${currentPath.length} nodes`;
-                minimizedBar.style.display = window.innerWidth >= 768 ? 'flex' : 'none';
+                minimizedBar.style.display = 'flex';
             }
             // Keep FAB active since path is still active
         }
@@ -610,6 +610,10 @@
             });
             
             highlightPath(path);
+
+            // On phones the highlight plays on the canvas; tuck the panel
+            // away so the traced path stays visible through the bar
+            if (isMobile) setTimeout(() => minimizePathTracer(), 500);
         }
 
         function highlightPath(path) {
