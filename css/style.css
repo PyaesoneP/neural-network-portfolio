@@ -695,7 +695,7 @@
         .fab-container {
             position: fixed;
             right: var(--spacing-md);
-            bottom: calc(72px + var(--safe-bottom));
+            bottom: calc(104px + var(--safe-bottom));
             display: flex;
             flex-direction: column;
             gap: var(--spacing-sm);
@@ -2379,30 +2379,43 @@
                 background: var(--bg-secondary);
             }
 
-            /* Timeline years: scrollable chip strip above the sheet peek */
+            /* Timeline years: scrollable year-pill strip above the sheet card.
+               Right gutter keeps the FAB column tappable (the strip used to
+               cover the view-toggle FAB, trapping users in timeline view);
+               scrollbar hidden because Android shows it as a gray slab. */
             .timeline-bar.visible {
                 display: flex;
                 position: fixed;
-                left: 0.75rem;
-                right: 0.75rem;
-                bottom: calc(var(--safe-bottom) + 4.75rem);
+                left: 10px;
+                right: 76px;
+                bottom: calc(var(--safe-bottom) + 102px);
                 gap: 0.4rem;
                 overflow-x: auto;
-                padding: 0.5rem 0.75rem;
+                padding: 0.25rem 0;
                 z-index: 120;
                 scroll-snap-type: x proximity;
                 -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
             }
+
+            .timeline-bar.visible::-webkit-scrollbar { display: none; }
 
             .timeline-bar.visible .timeline-year {
                 flex: 0 0 auto;
                 scroll-snap-align: start;
-                padding: 0.45rem 0.8rem;
-                border-radius: 8px;
+                padding: 0.45rem 0.9rem;
+                border-radius: 100px;
                 font-family: 'JetBrains Mono', monospace;
                 font-size: 0.72rem;
                 color: var(--text-secondary);
-                background: var(--bg-secondary);
+                background: var(--bg-glass);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
                 border: 1px solid var(--border);
             }
 
@@ -2418,7 +2431,7 @@
             .logo-section h1 { font-size: 1.05rem; }
             .bottom-sheet.expanded { height: 72vh; max-height: 72vh; }
             .bottom-sheet.sheet-full { height: 90vh; max-height: 90vh; }
-            .fab-container { flex-direction: row; bottom: calc(10px + var(--safe-bottom)); }
+            .fab-container { flex-direction: row; bottom: calc(var(--safe-bottom) + 104px); }
             .stats-bar { display: none; }
         }
 
@@ -2446,4 +2459,5 @@
             line-height: 1.25;
             text-align: center;
             text-shadow: 0 1px 3px var(--bg-card), 0 0 8px var(--bg-card);
+            transition: opacity 0.2s ease;
         }

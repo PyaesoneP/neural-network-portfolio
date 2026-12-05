@@ -849,10 +849,17 @@
             const w = window.innerWidth, h = window.innerHeight;
             layerTitleChips.forEach(item => {
                 const v = item.vec.clone().project(camera);
-                const px = Math.min(Math.max((v.x * 0.5 + 0.5) * w, 52), w - 52);
-                const py = Math.min(Math.max((-v.y * 0.5 + 0.5) * h, 40), h - 120);
-                item.el.style.left = px + 'px';
-                item.el.style.top = py + 'px';
+                const px = (v.x * 0.5 + 0.5) * w;
+                const py = (-v.y * 0.5 + 0.5) * h;
+                // Cull behind-camera points (project() mirrors them to wild
+                // screen coords) and columns far off-screen; the old clamp-only
+                // version left chips drifting over the header when zoomed in
+                const behind = v.z > 1 || v.z < -1;
+                const off = behind || px < -60 || px > w + 60 || py < -80 || py > h + 200;
+                item.el.style.opacity = off ? '0' : '1';
+                if (off) return;
+                item.el.style.left = Math.min(Math.max(px, 50), w - 50) + 'px';
+                item.el.style.top = Math.min(Math.max(py - 6, 190), h - 142) + 'px';
             });
         }
 
