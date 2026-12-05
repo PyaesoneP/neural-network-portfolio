@@ -21,6 +21,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- Icons: local subset of Font Awesome 6.4.0 (the 26 glyphs this site
@@ -28,8 +29,10 @@
          Webfonts still served from cdnjs. -->
     <link rel="stylesheet" href="css/fa-subset.css">
     
-    <!-- Three.js 0.160.0 with SRI -->
+    <!-- Three.js 0.160.0 with SRI; fetched at high priority since the whole
+         scene depends on it -->
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+            fetchpriority="high"
             integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
 
     <link rel="stylesheet" href="css/style.css">
