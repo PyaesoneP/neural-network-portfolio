@@ -2299,3 +2299,10 @@
                 margin-bottom: var(--spacing-md);
             }
         }
+
+        /* ===== Touch-device adjustments ===== */
+        /* Keyboard shortcut hints are meaningless without a keyboard;
+           they were inflating the bottom sheet on phones */
+        @media (hover: none) and (pointer: coarse) {
+            .keyboard-hints { display: none; }
+        }
