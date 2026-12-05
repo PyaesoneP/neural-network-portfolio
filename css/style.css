@@ -2416,8 +2416,34 @@
            chrome so the 3D canvas keeps most of the screen */
         @media (orientation: landscape) and (max-height: 480px) {
             .logo-section h1 { font-size: 1.05rem; }
-            .bottom-sheet { max-height: 72vh; }
-            .bottom-sheet.sheet-full { max-height: 90vh; }
+            .bottom-sheet.expanded { height: 72vh; max-height: 72vh; }
+            .bottom-sheet.sheet-full { height: 90vh; max-height: 90vh; }
             .fab-container { flex-direction: row; bottom: calc(10px + var(--safe-bottom)); }
             .stats-bar { display: none; }
+        }
+
+        /* Layer title chips: projected over each network column top by
+           positionLayerTitles(); hidden while the timeline view is active */
+        #layer-titles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 0.3s ease;
+        }
+
+        #layer-titles.hidden { opacity: 0; }
+
+        .layer-title-chip {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            max-width: 92px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            line-height: 1.25;
+            text-align: center;
+            text-shadow: 0 1px 3px var(--bg-card), 0 0 8px var(--bg-card);
         }
