@@ -47,9 +47,51 @@
         let pathHighlightedNodes = [];
         let pathHighlightedConnections = [];
         
-        // Mobile detection
-        const isMobile = window.innerWidth < 768;
-        const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
+        // Mobile detection - reactive: rotation, window resize and tablet
+        // handoff re-evaluate instead of freezing the first-load viewport.
+        // (Renderer-side consequences are applied in applyViewportMode.)
+        const mobileMQ = window.matchMedia('(max-width: 767px)');
+        let isMobile = mobileMQ.matches;
+        let isTablet = !isMobile && window.innerWidth < 1024;
+
+        function applyViewportMode() {
+            if (!scene || !camera || !renderer) return;
+            scene.fog.density = isMobile ? 0.015 : 0.012;
+            camera.fov = isMobile ? 60 : 50;
+            camera.updateProjectionMatrix();
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            updateCameraFraming();
+        }
+
+        // antialias / powerPreference are context-creation options, so
+        // crossing the 768px breakpoint rebuilds the renderer once.
+        function recreateRenderer() {
+            const container = document.getElementById('canvas-container');
+            const old = renderer;
+            renderer = new THREE.WebGLRenderer({
+                antialias: !isMobile,
+                alpha: true,
+                powerPreference: isMobile ? 'low-power' : 'high-performance'
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            if (renderer.outputColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+            if (renderer.toneMapping !== undefined) renderer.toneMapping = THREE.NoToneMapping;
+            if (old && old.domElement && old.domElement.parentNode === container) {
+                container.replaceChild(renderer.domElement, old.domElement);
+            } else {
+                container.appendChild(renderer.domElement);
+            }
+            if (old) old.dispose();
+        }
+
+        mobileMQ.addEventListener('change', (e) => {
+            const wasMobile = isMobile;
+            isMobile = e.matches;
+            isTablet = !isMobile && window.innerWidth < 1024;
+            applyViewportMode();
+            if (wasMobile !== isMobile && renderer) recreateRenderer();
+        });
 
         // ============================================
         // INITIALIZATION
