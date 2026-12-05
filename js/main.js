@@ -191,6 +191,10 @@
             setupBottomSheet();
             setupSearch();
             handleDeepLink();
+            setupPanelSwipe();
+
+            // Initial framing: in portrait mobile the network fits horizontally
+            updateCameraFraming();
 
             setTimeout(() => {
                 const loadingEl = document.getElementById('loading');
@@ -1407,6 +1411,35 @@
             );
         }
 
+        // Portrait camera auto-fit: pull back until the network fits the
+        // horizontal FOV, which is the narrow axis on portrait phones.
+        // Returns the distance needed for the widest node from origin.
+        function isPortraitMobile() {
+            return isMobile && window.innerHeight > window.innerWidth;
+        }
+
+        function networkFitDistance(margin) {
+            margin = margin || 1.12;
+            let maxR = 0;
+            nodes.forEach(n => {
+                const p = n.userData.basePosition;
+                maxR = Math.max(maxR, Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z));
+            });
+            if (maxR === 0) return null;
+            const fovY = THREE.MathUtils.degToRad(camera.fov);
+            const fovX = 2 * Math.atan(Math.tan(fovY / 2) * camera.aspect);
+            const half = Math.max(fovY, fovX) / 2;
+            return Math.min(70, Math.max(10, (maxR * margin) / Math.tan(half)));
+        }
+
+        function updateCameraFraming() {
+            if (!camera || currentView !== 'network') return;
+            if (isPortraitMobile()) {
+                const d = networkFitDistance();
+                if (d) targetCameraDistance = d;
+            }
+        }
+
         function updateCameraPosition() {
             camera.position.x = cameraTarget.x + Math.sin(cameraAngleX) * Math.cos(cameraAngleY) * cameraDistance;
             camera.position.y = cameraTarget.y + Math.sin(cameraAngleY) * cameraDistance;
@@ -1445,6 +1478,7 @@
                 targetCameraTarget.set(0, 0, 0);
                 targetCameraDistance = isMobile ? 42 : 38;
                 targetCameraAngleY = 0.2;
+                updateCameraFraming();
             }
         }
 
@@ -1648,6 +1682,7 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            updateCameraFraming();
         }
 
         // ============================================
@@ -1784,6 +1819,7 @@
                 targetCameraTarget.set(0, 0, 0);
                 targetCameraDistance = isMobile ? 42 : 38;
                 targetCameraAngleY = 0.2;
+                updateCameraFraming();
             }
             targetCameraAngleX = 0;
         }
