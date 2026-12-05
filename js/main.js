@@ -25,6 +25,7 @@
         let scene, camera, renderer, raycaster, mouse;
         let nodes = [], connections = [], dataPackets = [], orbitalRings = [], nodeLabels = [];
         let timelineMarkers = [], timelineLines = [];
+        let layerTitleChips = [];
         let particlesSystem, gridLines;
         let time = 0;
         
@@ -168,10 +169,11 @@
 
             createGrid();
             buildNetwork();
+            createLayerTitles();
             createBackgroundParticles();
-            if (!isMobile) {
-                createTimelineMarkers();
-            }
+            // Year markers cost six canvas sprites; gating them behind
+            // !isMobile left the timeline view with no years at all on phones
+            createTimelineMarkers();
             updateLegendColors();
             populatePathSelectors();
 
@@ -807,6 +809,53 @@
             });
         }
 
+        // Layer titles: DOM chips projected over each column top. 3D sprites
+        // clipped at phone-width screen edges and overlapped between columns;
+        // chips stay crisp, wrap, and clamp inside the viewport.
+        function createLayerTitles() {
+            const layerCount = networkData.layers.length;
+            const startX = -((layerCount - 1) * config.layerGap) / 2;
+            const styles = getComputedStyle(document.documentElement);
+            const container = document.createElement('div');
+            container.id = 'layer-titles';
+            document.body.appendChild(container);
+
+            networkData.layers.forEach((layer, layerIdx) => {
+                const x = startX + layerIdx * config.layerGap;
+                const topY = ((layer.nodes.length - 1) * config.nodeSpacing) / 2;
+                const colorHex = styles.getPropertyValue(layer.colorVar).trim();
+
+                const chip = document.createElement('div');
+                chip.className = 'layer-title-chip';
+                chip.textContent = layer.label;
+                chip.style.color = colorHex || 'var(--primary)';
+                container.appendChild(chip);
+                layerTitleChips.push({
+                    el: chip,
+                    // Stagger adjacent columns so neighbouring chips never
+                    // share a vertical band on narrow screens
+                    vec: new THREE.Vector3(x, topY + 2.6 + (layerIdx % 2) * 2.2, 0)
+                });
+            });
+        }
+
+        function updateLayerTitleVisibility() {
+            const container = document.getElementById('layer-titles');
+            if (container) container.classList.toggle('hidden', currentView === 'timeline');
+        }
+
+        function positionLayerTitles() {
+            if (!layerTitleChips.length || !camera) return;
+            const w = window.innerWidth, h = window.innerHeight;
+            layerTitleChips.forEach(item => {
+                const v = item.vec.clone().project(camera);
+                const px = Math.min(Math.max((v.x * 0.5 + 0.5) * w, 52), w - 52);
+                const py = Math.min(Math.max((-v.y * 0.5 + 0.5) * h, 40), h - 120);
+                item.el.style.left = px + 'px';
+                item.el.style.top = py + 'px';
+            });
+        }
+
         function calculateTimelinePosition(nodeData) {
             const year = nodeData.year || 2025;
             const yearOffset = (year - 2020) * 8;
@@ -1340,9 +1389,11 @@
 
             updateCameraPosition();
             
-            if (!isMobile) {
-                updateTimelineVisibility();
-            }
+            // Cheap lerp over 6 lines + 6 sprites; gating it on desktop left
+            // mobile year markers stuck at opacity 0
+            updateTimelineVisibility();
+            updateLayerTitleVisibility();
+            positionLayerTitles();
 
             // Animate particles (reduced frequency on mobile, off when
             // the user prefers reduced motion)
