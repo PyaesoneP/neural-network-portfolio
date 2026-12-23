@@ -12,7 +12,6 @@
 | `layerGap` | 10 | Horizontal spacing between layers |
 | `nodeSpacing` | 3.2 | Vertical spacing between nodes in a layer |
 | `nodeSize` | 0.55 | Base radius of each node sphere |
-| `particleCount` | 1200 / 600 | Background particles (desktop / mobile) |
 | `dataPacketSpeed` | 0.018 | Animation speed for data flow packets |
 
 ---
