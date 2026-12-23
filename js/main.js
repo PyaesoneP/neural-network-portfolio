@@ -1951,6 +1951,20 @@
             // Description
             panel.appendChild(el('p', 'info-description', data.description));
 
+            // Project links (https only: the data file is not a place for scripts)
+            const links = (data.links || []).filter(l => /^https:\/\//.test(l.url));
+            if (links.length) {
+                const linkRow = el('div', 'info-links');
+                links.forEach(l => {
+                    const a = el('a', 'info-link', l.label);
+                    a.href = l.url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    linkRow.appendChild(a);
+                });
+                panel.appendChild(linkRow);
+            }
+
             // Tags
             const tagSection = el('div', 'info-section');
             tagSection.appendChild(el('div', 'info-section-title', 'Attributes'));

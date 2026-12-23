@@ -75,6 +75,10 @@ python -m http.server 8000
 
 ```
 
+### Edit the content
+
+Change `data/network.json`, then run `python scripts/sync_content.py` to update the no-JavaScript list and node count in `index.html`. A node may have `"links": [{"label", "url"}]`. A new icon also needs its rule in `css/fa-subset.css`; `python -m unittest discover tests` says which one is missing.
+
 ### Deploy
 
 Upload to any static hosting provider: Vercel, Netlify, GitHub Pages, or Cloudflare Pages.
