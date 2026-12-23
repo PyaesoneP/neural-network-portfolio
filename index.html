@@ -18,8 +18,8 @@
     <!-- Favicon / touch icons -->
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icon-192.png">
-    <meta name="theme-color" content="#030305" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141a1d" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#eef1f0" media="(prefers-color-scheme: light)">
 
     <!-- Social meta -->
     <meta property="og:type" content="website">
@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Libre+Caslon+Display&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
     
     <!-- Icons: local subset of Font Awesome 6.4.0 (the 26 glyphs this site
          uses; css/fa-subset.css is extracted from the official all.min.css).
@@ -52,29 +52,9 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Atmospheric Layers -->
-    <div class="noise-overlay" aria-hidden="true"></div>
-    <div class="scanlines" aria-hidden="true"></div>
-    <div class="ambient-particles" id="ambient-particles" aria-hidden="true"></div>
-
     <!-- Loading Screen -->
     <div class="loading-screen" id="loading">
-        <div class="loading-content">
-            <div class="loading-logo">PS</div>
-            <div class="loading-ring">
-                <svg viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" class="loading-ring-progress" />
-                </svg>
-            </div>
-            <p class="loading-text">Initializing Neural Interface</p>
-            <div class="loading-dots">
-                <div class="loading-dot"></div>
-                <div class="loading-dot"></div>
-                <div class="loading-dot"></div>
-                <div class="loading-dot"></div>
-                <div class="loading-dot"></div>
-            </div>
-        </div>
+        <div class="loading-logo">Pyae Sone</div>
     </div>
 
     <!-- Onboarding Overlay -->
@@ -84,9 +64,9 @@
             <div class="onboarding-icon" id="onboarding-icon">
                 <i class="fa-solid fa-brain"></i>
             </div>
-            <h2 class="onboarding-title" id="onboarding-title">Welcome to My Neural Network</h2>
+            <h2 class="onboarding-title" id="onboarding-title">Welcome to my neural network</h2>
             <p class="onboarding-description" id="onboarding-description">
-                This interactive 3D visualization represents my journey from physician to AI engineer — building trustworthy AI for healthcare.
+                This interactive 3D visualization maps how I went from physician to AI engineer, and what connects the two.
             </p>
             <div class="onboarding-steps">
                 <div class="onboarding-step active" data-step="0"></div>
@@ -164,17 +144,11 @@
         <!-- Header -->
         <header class="interactive">
             <div class="logo-section">
-                <h1>PYAE SONE<span class="dot">.</span></h1>
-                <div class="tagline">
-                    <span class="badge">CSD @ SUTD</span>
-                    <span class="divider-line"></span>
-                    <span class="typewriter">
-                        <span id="typing-text"></span><span class="cursor">|</span>
-                    </span>
-                </div>
+                <h1>Pyae Sone</h1>
+                <p class="role">Computer science student at SUTD</p>
             </div>
 
-            <nav class="nav-center glass-panel glow-border interactive" id="nav-links">
+            <nav class="nav-center glass-panel interactive" id="nav-links">
                 <button onclick="cameraToSection('input')" class="active">Background</button>
                 <button onclick="cameraToSection('hidden')">Skills</button>
                 <button onclick="cameraToSection('output')">Projects</button>
@@ -193,14 +167,6 @@
                 </button>
             </div>
         </header>
-
-        <!-- Stats Bar (Desktop only) -->
-        <div class="stats-bar glass-panel interactive" id="stats-bar">
-            <div class="stat-item"><span class="stat-value">31</span><span class="stat-label">Nodes</span></div>
-            <div class="stat-item"><span class="stat-value">5</span><span class="stat-label">Layers</span></div>
-            <div class="stat-item"><span class="stat-value">99.54%</span><span class="stat-label">ASL</span></div>
-            <div class="stat-item"><span class="stat-value">3.94</span><span class="stat-label">GPA</span></div>
-        </div>
     </div>
 
     <!-- FABs (Mobile) -->
@@ -217,10 +183,10 @@
     </div>
 
     <!-- Bottom Sheet (Mobile Primary) -->
-    <div class="bottom-sheet glass-panel glow-border interactive" id="bottom-sheet">
+    <div class="bottom-sheet glass-panel interactive" id="bottom-sheet">
         <div class="bottom-sheet-handle" id="sheet-handle" onclick="toggleBottomSheet()"></div>
         <div class="bottom-sheet-header" onclick="toggleBottomSheet()">
-            <h2 class="bottom-sheet-title">I am a <span class="highlight">Neural Network</span></h2>
+            <h2 class="bottom-sheet-title">I am a neural network</h2>
             <button class="sheet-toggle" aria-label="Expand/collapse">
                 <i class="fa-solid fa-chevron-up"></i>
             </button>
@@ -231,10 +197,10 @@
             
             <div class="quick-actions">
                 <button class="quick-btn quick-btn-primary" onclick="triggerPulse()" id="pulse-btn" aria-label="Trigger forward pass animation">
-                    <i class="fa-solid fa-bolt"></i> Forward Pass
+                    <i class="fa-solid fa-bolt"></i> Forward pass
                 </button>
                 <button class="quick-btn quick-btn-secondary" onclick="toggleAutoRotate()" id="autoRotateBtn" aria-label="Toggle auto rotation">
-                    <i class="fa-solid fa-rotate"></i> Auto Rotate
+                    <i class="fa-solid fa-rotate"></i> Rotate
                 </button>
             </div>
 
@@ -244,10 +210,18 @@
                 <button class="nav-tab" onclick="cameraToSection('output')">Projects</button>
             </div>
 
+            <!-- Stats Bar (Desktop only) -->
+            <div class="stats-bar" id="stats-bar">
+                <div class="stat-item"><span class="stat-value">31</span><span class="stat-label">Nodes</span></div>
+                <div class="stat-item"><span class="stat-value">5</span><span class="stat-label">Layers</span></div>
+                <div class="stat-item"><span class="stat-value">99.54%</span><span class="stat-label">ASL accuracy, on its own dataset</span></div>
+                <div class="stat-item"><span class="stat-value">3.94</span><span class="stat-label">GPA</span></div>
+            </div>
+
             <div class="keyboard-hints">
-                <span><kbd>F</kbd> Forward Pass</span>
-                <span><kbd>P</kbd> Path Tracer</span>
-                <span><kbd>T</kbd> Timeline View</span>
+                <span><kbd>F</kbd> Forward pass</span>
+                <span><kbd>P</kbd> Trace a path</span>
+                <span><kbd>T</kbd> Timeline</span>
                 <span><kbd>/</kbd> Search</span>
             </div>
 
@@ -272,7 +246,7 @@
     </div>
 
     <!-- Timeline Bar (Desktop) -->
-    <div class="timeline-bar glass-panel glow-border interactive" id="timeline-bar">
+    <div class="timeline-bar glass-panel interactive" id="timeline-bar">
         <div class="timeline-year" data-year="2015" onclick="focusYear(2015)">2015</div>
         <div class="timeline-year" data-year="2019" onclick="focusYear(2019)">2019</div>
         <div class="timeline-year" data-year="2021" onclick="focusYear(2021)">2021</div>
@@ -282,8 +256,8 @@
     </div>
 
     <!-- Legend (Desktop) -->
-    <aside class="legend glass-panel glow-border interactive" id="legend">
-        <div class="legend-title">Network Layers</div>
+    <aside class="legend glass-panel interactive" id="legend">
+        <div class="legend-title">Layers</div>
         <div class="legend-item"><div class="legend-color" id="legend-input"></div><span>Education</span></div>
         <div class="legend-item"><div class="legend-color" id="legend-hidden1"></div><span>Foundation</span></div>
         <div class="legend-item"><div class="legend-color" id="legend-hidden2"></div><span>Core AI/ML</span></div>
@@ -292,7 +266,7 @@
     </aside>
 
     <!-- Search Overlay -->
-    <div class="search-overlay glass-panel glow-border" id="search-overlay">
+    <div class="search-overlay glass-panel" id="search-overlay">
         <div class="search-header">
             <button class="search-back" onclick="closeSearch()"><i class="fa-solid fa-arrow-left"></i></button>
             <div class="search-input-wrapper">
@@ -308,7 +282,7 @@
     </div>
 
     <!-- Path Tracer -->
-    <div class="path-tracer glass-panel glow-border" id="path-tracer">
+    <div class="path-tracer glass-panel" id="path-tracer">
         <div class="path-tracer-header">
             <span class="path-tracer-title"><i class="fa-solid fa-route"></i> Skill Path Tracer</span>
             <div class="path-tracer-header-actions">
@@ -366,7 +340,7 @@
     </div>
 
     <!-- Info Panel -->
-    <aside class="info-panel glass-panel glow-border" id="info-panel">
+    <aside class="info-panel glass-panel" id="info-panel">
         <div class="info-panel-header-bar">
             <div class="info-panel-handle"></div>
             <button class="info-close interactive" onclick="event.stopPropagation(); closePanel()" aria-label="Close panel"><i class="fa-solid fa-xmark"></i></button>

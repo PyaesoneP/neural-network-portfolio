@@ -6,7 +6,6 @@
             layerGap: 10,
             nodeSpacing: 3.2,
             nodeSize: 0.55,
-            particleCount: window.innerWidth < 768 ? 600 : 1200, // Reduce particles on mobile
             dataPacketSpeed: 0.018
         };
 
@@ -23,18 +22,18 @@
         // ============================================
         
         let scene, camera, renderer, raycaster, mouse;
-        let nodes = [], connections = [], dataPackets = [], orbitalRings = [], nodeLabels = [];
+        let nodes = [], connections = [], dataPackets = [], nodeLabels = [];
         let timelineMarkers = [], timelineLines = [];
         let layerTitleChips = [];
-        let particlesSystem, gridLines;
+        let gridLines;
         let time = 0;
         
         let hoveredNode = null, selectedNode = null;
         let isDragging = false, previousMousePosition = { x: 0, y: 0 };
         let autoRotate = false;
-        let cameraAngleX = 0, cameraAngleY = 0.2, cameraDistance = 38;
+        let cameraAngleX = 0, cameraAngleY = 0.2, cameraDistance = 58;
         let cameraTarget = new THREE.Vector3(0, 0, 0);
-        let targetCameraAngleX = 0, targetCameraAngleY = 0.2, targetCameraDistance = 38;
+        let targetCameraAngleX = 0, targetCameraAngleY = 0.2, targetCameraDistance = 58;
         let targetCameraTarget = new THREE.Vector3(0, 0, 0);
         
         let currentView = 'network';
@@ -57,7 +56,7 @@
 
         function applyViewportMode() {
             if (!scene || !camera || !renderer) return;
-            scene.fog.density = isMobile ? 0.015 : 0.012;
+            scene.fog.density = isMobile ? 0.004 : 0.006;
             camera.fov = isMobile ? 60 : 50;
             camera.updateProjectionMatrix();
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -107,20 +106,20 @@
         async function init() {
             initTheme();
             await loadNetworkData();
-            createAmbientParticles();
-            if (!isMobile) {
-                setupCustomCursor();
-                setupMagneticButtons();
-            }
-            
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const bgColor = isDark ? 0x030305 : 0xf8fafc;
+            // Labels are painted on canvas, so the face has to be there first
+            await Promise.race([
+                document.fonts.load('700 40px "Hanken Grotesk"'),
+                new Promise(done => setTimeout(done, 1200))
+            ]);
+
+            const bgColor = themeColor('--bg-primary');
             
             scene = new THREE.Scene();
             scene.background = new THREE.Color(bgColor);
-            scene.fog = new THREE.FogExp2(bgColor, isMobile ? 0.015 : 0.012);
+            scene.fog = new THREE.FogExp2(bgColor, isMobile ? 0.004 : 0.006);
 
             camera = new THREE.PerspectiveCamera(isMobile ? 60 : 50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            updateViewOffset();
             updateCameraPosition();
 
             const container = document.getElementById('canvas-container');
@@ -152,25 +151,16 @@
             mouse = new THREE.Vector2();
 
             // Lighting
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
             scene.add(ambientLight);
 
-            const pointLight1 = new THREE.PointLight(0xffffff, 1);
+            const pointLight1 = new THREE.DirectionalLight(0xffffff, 1.6);
             pointLight1.position.set(15, 15, 15);
             scene.add(pointLight1);
-
-            const accentLight1 = new THREE.PointLight(isDark ? 0x00f0ff : 0x7c3aed, 4, 80);
-            accentLight1.position.set(-25, 8, 20);
-            scene.add(accentLight1);
-
-            const accentLight2 = new THREE.PointLight(isDark ? 0xbf00ff : 0xec4899, 4, 80);
-            accentLight2.position.set(30, -8, -20);
-            scene.add(accentLight2);
 
             createGrid();
             buildNetwork();
             createLayerTitles();
-            createBackgroundParticles();
             // Year markers cost six canvas sprites; gating them behind
             // !isMobile left the timeline view with no years at all on phones
             createTimelineMarkers();
@@ -221,12 +211,9 @@
                         checkFirstVisit();
                     }, 500);
                 }, 400);
-            }, 1500);
+            }, 250);
 
             animate();
-            if (!isMobile) {
-                typeWriterEffect();
-            }
         }
 
         // Static list experience when WebGL cannot start (or, for the
@@ -347,7 +334,7 @@
             {
                 icon: 'fa-brain',
                 title: 'Welcome!',
-                description: 'This 3D visualization shows my journey from medical student to AI engineer. Each glowing sphere is a skill.',
+                description: 'This 3D visualization shows my journey from medical student to AI engineer. Each bead is a skill, a place or a project.',
                 target: null,
                 action: null
             },
@@ -753,7 +740,7 @@
                 lineGeometry.setFromPoints(linePoints);
                 
                 const lineMaterial = new THREE.LineBasicMaterial({
-                    color: isDark ? 0x00f0ff : 0x7c3aed,
+                    color: themeColor('--text-muted'),
                     transparent: true,
                     opacity: 0
                 });
@@ -764,18 +751,14 @@
                 timelineLines.push(line);
                 
                 const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
                 canvas.width = 256;
                 canvas.height = 128;
                 
-                ctx.fillStyle = isDark ? 'rgba(0, 240, 255, 0.9)' : 'rgba(124, 58, 237, 0.9)';
-                ctx.font = 'bold 64px JetBrains Mono, monospace';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(year.toString(), canvas.width / 2, canvas.height / 2);
+                paintLabel(canvas, year.toString(), 64);
                 
                 const texture = new THREE.CanvasTexture(canvas);
-                texture.minFilter = THREE.LinearFilter;
+                texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.anisotropy = 4;
                 
                 const spriteMaterial = new THREE.SpriteMaterial({
                     map: texture,
@@ -815,7 +798,6 @@
         function createLayerTitles() {
             const layerCount = networkData.layers.length;
             const startX = -((layerCount - 1) * config.layerGap) / 2;
-            const styles = getComputedStyle(document.documentElement);
             const container = document.createElement('div');
             container.id = 'layer-titles';
             document.body.appendChild(container);
@@ -823,12 +805,10 @@
             networkData.layers.forEach((layer, layerIdx) => {
                 const x = startX + layerIdx * config.layerGap;
                 const topY = ((layer.nodes.length - 1) * config.nodeSpacing) / 2;
-                const colorHex = styles.getPropertyValue(layer.colorVar).trim();
-
                 const chip = document.createElement('div');
                 chip.className = 'layer-title-chip';
                 chip.textContent = layer.label;
-                chip.style.color = colorHex || 'var(--primary)';
+                chip.style.color = `var(${layer.colorVar})`;
                 container.appendChild(chip);
                 layerTitleChips.push({
                     el: chip,
@@ -859,7 +839,7 @@
                 item.el.style.opacity = off ? '0' : '1';
                 if (off) return;
                 item.el.style.left = Math.min(Math.max(px, 50), w - 50) + 'px';
-                item.el.style.top = Math.min(Math.max(py - 6, 190), h - 142) + 'px';
+                item.el.style.top = Math.min(Math.max(py - 6, w >= 1024 ? 104 : 150), h - 142) + 'px';
             });
         }
 
@@ -1123,35 +1103,38 @@
         // NODE LABELS (Desktop only)
         // ============================================
 
+        // Ink on the page colour, with a halo of it so lines never cross the letters
+        function paintLabel(canvas, text, size) {
+            const ctx = canvas.getContext('2d');
+            const css = getComputedStyle(document.documentElement);
+            const x = canvas.width / 2, y = canvas.height / 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = `700 ${size}px "Hanken Grotesk", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            while (ctx.measureText(text).width > canvas.width - 24 && text.length > 4) {
+                text = text.replace(/…$/, '').slice(0, -1).trimEnd() + '…';
+            }
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = css.getPropertyValue('--bg-primary').trim();
+            ctx.strokeText(text, x, y);
+            ctx.fillStyle = css.getPropertyValue('--text-primary').trim();
+            ctx.fillText(text, x, y);
+        }
+
         function createNodeLabel(node) {
             if (isMobile) return; // Skip labels on mobile
             
             const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
             canvas.width = 512;
             canvas.height = 128;
             
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            ctx.fillStyle = isDark ? 'rgba(10, 10, 20, 0.8)' : 'rgba(255, 255, 255, 0.9)';
-            ctx.beginPath();
-            ctx.roundRect(0, 30, canvas.width, 68, 20);
-            ctx.fill();
-            
-            ctx.strokeStyle = isDark ? 'rgba(0, 240, 255, 0.3)' : 'rgba(124, 58, 237, 0.3)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            
-            ctx.fillStyle = isDark ? '#fafafa' : '#18181b';
-            ctx.font = 'bold 32px JetBrains Mono, monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            
-            let name = node.userData.name;
-            if (name.length > 18) name = name.substring(0, 16) + '...';
-            ctx.fillText(name, canvas.width / 2, 64);
+            paintLabel(canvas, node.userData.name, 40);
             
             const texture = new THREE.CanvasTexture(canvas);
-            texture.minFilter = THREE.LinearFilter;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.anisotropy = 4;
             
             const spriteMaterial = new THREE.SpriteMaterial({ 
                 map: texture, 
@@ -1161,8 +1144,8 @@
             });
             
             const sprite = new THREE.Sprite(spriteMaterial);
-            sprite.scale.set(5, 1.25, 1);
-            sprite.position.y = 1.5;
+            sprite.scale.set(9.2, 2.3, 1);
+            sprite.position.y = 1.35;
             sprite.userData.isLabel = true;
             
             node.add(sprite);
@@ -1178,9 +1161,9 @@
                 const parent = label.parent;
                 if (parent) {
                     const distance = camera.position.distanceTo(parent.position);
-                    const scale = Math.max(0.5, Math.min(1.2, 30 / distance));
-                    label.scale.set(5 * scale, 1.25 * scale, 1);
-                    label.material.opacity = labelsVisible ? Math.max(0.3, Math.min(0.9, 50 / distance)) : 0;
+                    const scale = Math.max(0.9, Math.min(1.25, 58 / distance));
+                    label.scale.set(9.2 * scale, 2.3 * scale, 1);
+                    label.material.opacity = labelsVisible ? Math.max(0.3, Math.min(1, 60 / distance)) : 0;
                 }
             });
         }
@@ -1195,10 +1178,10 @@
 
         function createGrid() {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const gridColor = isDark ? 0x00f0ff : 0x7c3aed;
+            const gridColor = themeColor('--text-muted');
             
             const gridHelper = new THREE.GridHelper(100, isMobile ? 25 : 50, gridColor, gridColor);
-            gridHelper.material.opacity = 0.08;
+            gridHelper.material.opacity = 0.12;
             gridHelper.material.transparent = true;
             gridHelper.position.y = -12;
             scene.add(gridHelper);
@@ -1232,13 +1215,13 @@
         }
 
         function createNode(position, color, data, layerId, layerLabel) {
-            const geometry = new THREE.IcosahedronGeometry(config.nodeSize, isMobile ? 1 : 2);
+            const geometry = new THREE.SphereGeometry(config.nodeSize, isMobile ? 16 : 32, isMobile ? 12 : 24);
             const material = new THREE.MeshStandardMaterial({
                 color: color,
                 emissive: color,
                 emissiveIntensity: 0.4,
-                metalness: 0.3,
-                roughness: 0.4,
+                metalness: 0,
+                roughness: 0.45,
                 transparent: true,
                 opacity: 0.95
             });
@@ -1255,40 +1238,25 @@
             const glowMaterial = new THREE.MeshBasicMaterial({
                 color: color,
                 transparent: true,
-                opacity: 0.15,
+                opacity: 0.1,
                 side: THREE.BackSide
             });
             const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
             mesh.add(glowMesh);
 
             if (!isMobile) {
-                createOrbitalRing(mesh, color);
                 createNodeLabel(mesh);
             }
         }
 
-        function createOrbitalRing(parentNode, color) {
-            const ringGeometry = new THREE.TorusGeometry(0.85, 0.02, 8, 64);
-            const ringMaterial = new THREE.MeshBasicMaterial({
-                color: color,
-                transparent: true,
-                opacity: 0.5
-            });
-
-            const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-            ring.rotation.x = Math.PI / 2;
-            ring.userData.parentNode = parentNode;
-            ring.userData.rotationSpeed = 0.02 + Math.random() * 0.02;
-            parentNode.add(ring);
-            orbitalRings.push(ring);
-
-            const ring2 = new THREE.Mesh(ringGeometry.clone(), ringMaterial.clone());
-            ring2.rotation.x = Math.PI / 3;
-            ring2.rotation.z = Math.PI / 4;
-            ring2.userData.parentNode = parentNode;
-            ring2.userData.rotationSpeed = 0.015 + Math.random() * 0.015;
-            parentNode.add(ring2);
-            orbitalRings.push(ring2);
+        function tintConnection(geometry, nodeA, nodeB) {
+            const colors = [];
+            const count = geometry.attributes.position.count;
+            for (let i = 0; i < count; i++) {
+                const c = nodeA.userData.color.clone().lerp(nodeB.userData.color, i / count);
+                colors.push(c.r, c.g, c.b);
+            }
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         }
 
         function createConnection(nodeA, nodeB, strength) {
@@ -1306,18 +1274,7 @@
             const curve = new THREE.CatmullRomCurve3(points);
             const tubeGeometry = new THREE.TubeGeometry(curve, segments, 0.025 + strength * 0.02, isMobile ? 4 : 8, false);
 
-            const colors = [];
-            const colorA = nodeA.userData.color;
-            const colorB = nodeB.userData.color;
-            const positions = tubeGeometry.attributes.position;
-            
-            for (let i = 0; i < positions.count; i++) {
-                const t = i / positions.count;
-                const mixedColor = colorA.clone().lerp(colorB, t);
-                colors.push(mixedColor.r, mixedColor.g, mixedColor.b);
-            }
-            
-            tubeGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            tintConnection(tubeGeometry, nodeA, nodeB);
 
             const material = new THREE.MeshBasicMaterial({
                 vertexColors: true,
@@ -1336,44 +1293,6 @@
                 curve,
                 baseOpacity: strength * 0.4 + 0.1
             });
-        }
-
-        function createBackgroundParticles() {
-            const geometry = new THREE.BufferGeometry();
-            const positions = [], colors = [];
-
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const baseColor = isDark ? new THREE.Color(0x00f0ff) : new THREE.Color(0x7c3aed);
-
-            for (let i = 0; i < config.particleCount; i++) {
-                positions.push(
-                    (Math.random() - 0.5) * 180,
-                    (Math.random() - 0.5) * 120,
-                    (Math.random() - 0.5) * 120 - 30
-                );
-
-                const mixRatio = Math.random();
-                colors.push(
-                    baseColor.r * (0.2 + mixRatio * 0.5),
-                    baseColor.g * (0.2 + mixRatio * 0.5),
-                    baseColor.b * (0.2 + mixRatio * 0.5)
-                );
-            }
-
-            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-
-            const material = new THREE.PointsMaterial({
-                size: isMobile ? 0.15 : 0.12,
-                transparent: true,
-                opacity: 0.7,
-                vertexColors: true,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false
-            });
-
-            particlesSystem = new THREE.Points(geometry, material);
-            scene.add(particlesSystem);
         }
 
         // ============================================
@@ -1401,17 +1320,6 @@
             updateTimelineVisibility();
             updateLayerTitleVisibility();
             positionLayerTitles();
-
-            // Animate particles (reduced frequency on mobile, off when
-            // the user prefers reduced motion)
-            if (particlesSystem && !reducedMotion && (!isMobile || Math.random() > 0.5)) {
-                const positions = particlesSystem.geometry.attributes.position.array;
-                for (let i = 0; i < positions.length; i += 3) {
-                    positions[i + 1] += Math.sin(time + positions[i] * 0.01) * 0.003;
-                }
-                particlesSystem.geometry.attributes.position.needsUpdate = true;
-                particlesSystem.rotation.y = time * 0.015;
-            }
 
             // Update nodes
             nodes.forEach((node, i) => {
@@ -1453,18 +1361,6 @@
                 }
             });
 
-            // Update orbital rings (desktop only)
-            if (!isMobile) {
-                orbitalRings.forEach(ring => {
-                    ring.rotation.z += ring.userData.rotationSpeed || 0.02;
-                    const parentNode = ring.userData.parentNode;
-                    if (parentNode) {
-                        const isActive = hoveredNode === parentNode || selectedNode === parentNode;
-                        ring.material.opacity = isActive ? 0.8 : 0.3;
-                    }
-                });
-            }
-
             // Connection highlighting
             connections.forEach(conn => {
                 if (conn.source.userData.dimmed || conn.target.userData.dimmed) return;
@@ -1499,7 +1395,7 @@
 
         function createDataPacket(connection) {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const packetColor = isDark ? 0x00ffff : 0xfbbf24;
+            const packetColor = themeColor('--primary');
             
             const geometry = new THREE.SphereGeometry(0.15, isMobile ? 6 : 12, isMobile ? 6 : 12);
             const material = new THREE.MeshBasicMaterial({ color: packetColor, transparent: true, opacity: 1 });
@@ -1597,11 +1493,20 @@
             return Math.min(80, Math.max(10, d));
         }
 
+        // On desktop the page of text covers the left 390px, so centre the
+        // drawing in what is left. The projection carries it, so picking and
+        // the projected layer titles stay right.
+        function updateViewOffset() {
+            const w = window.innerWidth, h = window.innerHeight;
+            if (w >= 1024) camera.setViewOffset(w, h, -195, 0, w, h);
+            else camera.clearViewOffset();
+        }
+
         function updateCameraFraming() {
             if (!camera || currentView !== 'network') return;
             if (isPortraitMobile()) {
                 const d = networkFitDistance();
-                if (d) targetCameraDistance = d;
+                if (d) targetCameraDistance = d * 1.12; // keep the outer columns off the edges
             }
         }
 
@@ -1627,7 +1532,7 @@
             if (networkBtn) networkBtn.classList.toggle('active', viewName === 'network');
             if (timelineBtn) timelineBtn.classList.toggle('active', viewName === 'timeline');
             if (timelineBar) timelineBar.classList.toggle('visible', viewName === 'timeline');
-            if (legend) legend.style.display = viewName === 'network' ? 'block' : 'none';
+            if (legend) legend.style.display = viewName === 'network' ? '' : 'none';
 
             // Update FAB icon on mobile
             const viewFabIcon = document.getElementById('viewFabIcon');
@@ -1641,7 +1546,7 @@
                 targetCameraAngleY = 0.1;
             } else {
                 targetCameraTarget.set(0, 0, 0);
-                targetCameraDistance = isMobile ? 42 : 38;
+                targetCameraDistance = isMobile ? 42 : 58;
                 targetCameraAngleY = 0.2;
                 updateCameraFraming();
             }
@@ -1873,7 +1778,7 @@
 
         function onWindowResize() {
             camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
+            updateViewOffset(); // also refreshes the projection
             renderer.setSize(window.innerWidth, window.innerHeight);
             updateCameraFraming();
         }
@@ -2024,7 +1929,7 @@
                 targetCameraAngleY = 0.1;
             } else {
                 targetCameraTarget.set(0, 0, 0);
-                targetCameraDistance = isMobile ? 42 : 38;
+                targetCameraDistance = isMobile ? 42 : 58;
                 targetCameraAngleY = 0.2;
                 updateCameraFraming();
             }
@@ -2088,6 +1993,10 @@
         // THEME
         // ============================================
 
+        function themeColor(name) {
+            return new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+        }
+
         function initTheme() {
             const savedTheme = localStorage.getItem('theme');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2111,9 +2020,8 @@
         }
 
         function updateSceneForTheme() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const bgColor = isDark ? 0x030305 : 0xf8fafc;
-            const gridColor = isDark ? 0x00f0ff : 0x7c3aed;
+            const bgColor = themeColor('--bg-primary');
+            const gridColor = themeColor('--text-muted');
 
             scene.background = new THREE.Color(bgColor);
             scene.fog.color = new THREE.Color(bgColor);
@@ -2136,8 +2044,17 @@
                 }
             });
             
+            connections.forEach(c => tintConnection(c.mesh.geometry, c.source, c.target));
+            nodeLabels.forEach(label => {
+                paintLabel(label.material.map.image, label.parent.userData.name, 40);
+                label.material.map.needsUpdate = true;
+            });
             timelineLines.forEach(line => {
                 line.material.color = new THREE.Color(gridColor);
+            });
+            timelineMarkers.forEach(marker => {
+                paintLabel(marker.material.map.image, String(marker.userData.year), 64);
+                marker.material.map.needsUpdate = true;
             });
         }
 
@@ -2150,165 +2067,6 @@
             document.getElementById('legend-hidden2').style.background = getComputedStyle(document.documentElement).getPropertyValue('--color-hidden2');
             document.getElementById('legend-hidden3').style.background = getComputedStyle(document.documentElement).getPropertyValue('--color-hidden3');
             document.getElementById('legend-output').style.background = getComputedStyle(document.documentElement).getPropertyValue('--color-output');
-        }
-
-        // ============================================
-        // AMBIENT CSS PARTICLES
-        // ============================================
-
-        function createAmbientParticles() {
-            const container = document.getElementById('ambient-particles');
-            if (!container) return;
-            
-            const particleCount = isMobile ? 8 : 20;
-            const colors = ['--color-input', '--color-hidden1', '--color-hidden2', '--color-hidden3', '--color-output'];
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.classList.add('ambient-particle');
-                
-                const size = Math.random() * 3 + 1.5;
-                const colorVar = colors[Math.floor(Math.random() * colors.length)];
-                const color = getComputedStyle(document.documentElement).getPropertyValue(colorVar).trim();
-                
-                particle.style.cssText = `
-                    width: ${size}px;
-                    height: ${size}px;
-                    background: ${color};
-                    left: ${Math.random() * 100}%;
-                    animation-duration: ${Math.random() * 8 + 8}s;
-                    animation-delay: ${Math.random() * 10}s;
-                    box-shadow: 0 0 ${size * 3}px ${color};
-                `;
-                
-                container.appendChild(particle);
-            }
-        }
-
-        // ============================================
-        // CUSTOM CURSOR - Desktop Only
-        // ============================================
-
-        function setupCustomCursor() {
-            if (isMobile) return;
-            
-            const cursor = document.createElement('div');
-            cursor.classList.add('custom-cursor');
-            document.body.appendChild(cursor);
-            
-            const cursorDot = document.createElement('div');
-            cursorDot.classList.add('custom-cursor-dot');
-            document.body.appendChild(cursorDot);
-            
-            let cursorX = window.innerWidth / 2;
-            let cursorY = window.innerHeight / 2;
-            let dotX = cursorX, dotY = cursorY;
-            
-            document.addEventListener('mousemove', (e) => {
-                cursorX = e.clientX;
-                cursorY = e.clientY;
-                dotX += (cursorX - dotX) * 0.4;
-                dotY += (cursorY - dotY) * 0.4;
-                
-                cursor.style.left = cursorX + 'px';
-                cursor.style.top = cursorY + 'px';
-                cursorDot.style.left = dotX + 'px';
-                cursorDot.style.top = dotY + 'px';
-                
-                // Check if hovering over interactive element
-                const target = document.elementFromPoint(cursorX, cursorY);
-                const isInteractive = target && (
-                    target.closest('button') || 
-                    target.closest('a') || 
-                    target.closest('input') ||
-                    target.closest('select') ||
-                    target.closest('.interactive') ||
-                    target.closest('.nav-tab') ||
-                    target.closest('.quick-btn')
-                );
-                
-                cursor.classList.toggle('hovering', !!isInteractive);
-            });
-            
-            document.addEventListener('mouseleave', () => {
-                cursor.style.opacity = '0';
-                cursorDot.style.opacity = '0';
-            });
-            
-            document.addEventListener('mouseenter', () => {
-                cursor.style.opacity = '1';
-                cursorDot.style.opacity = '1';
-            });
-        }
-
-        // ============================================
-        // MAGNETIC BUTTONS - Desktop Only
-        // ============================================
-
-        function setupMagneticButtons() {
-            if (isMobile) return;
-            
-            const magneticElements = document.querySelectorAll('.icon-btn, .fab, .quick-btn, .nav-tab, .social-link');
-            
-            magneticElements.forEach(el => {
-                el.classList.add('magnetic');
-                
-                el.addEventListener('mousemove', (e) => {
-                    const rect = el.getBoundingClientRect();
-                    const x = e.clientX - rect.left - rect.width / 2;
-                    const y = e.clientY - rect.top - rect.height / 2;
-                    
-                    const strength = 0.3;
-                    const maxDist = 8;
-                    const dist = Math.sqrt(x * x + y * y);
-                    
-                    if (dist < rect.width) {
-                        const moveX = Math.min(Math.max(x * strength, -maxDist), maxDist);
-                        const moveY = Math.min(Math.max(y * strength, -maxDist), maxDist);
-                        el.style.transform = `translate(${moveX}px, ${moveY}px)`;
-                    }
-                });
-                
-                el.addEventListener('mouseleave', () => {
-                    el.style.transform = 'translate(0, 0)';
-                });
-            });
-        }
-
-        function typeWriterEffect() {
-            const roles = [
-                "AI/ML Engineer",
-                "Physician → AI Innovator",
-                "SUTD CSD · Trailblazers Scholar",
-                "UROP Researcher · Diffusion VLMs",
-                "Tech Lead · TinyQ v1"
-            ];
-            let roleIndex = 0, charIndex = 0, isDeleting = false;
-            const element = document.getElementById('typing-text');
-            if (!element) return;
-
-            function type() {
-                const currentRole = roles[roleIndex];
-                if (isDeleting) {
-                    element.textContent = currentRole.substring(0, charIndex - 1);
-                    charIndex--;
-                } else {
-                    element.textContent = currentRole.substring(0, charIndex + 1);
-                    charIndex++;
-                }
-
-                let typeSpeed = isDeleting ? 40 : 80;
-                if (!isDeleting && charIndex === currentRole.length) {
-                    typeSpeed = 2500;
-                    isDeleting = true;
-                } else if (isDeleting && charIndex === 0) {
-                    isDeleting = false;
-                    roleIndex = (roleIndex + 1) % roles.length;
-                    typeSpeed = 400;
-                }
-                setTimeout(type, typeSpeed);
-            }
-            type();
         }
 
         if (document.readyState === 'loading') {
