@@ -316,7 +316,17 @@
             "Cloud Run"
           ],
           "activation": 0.95,
-          "year": 2026
+          "year": 2026,
+          "links": [
+            {
+              "label": "Code",
+              "url": "https://github.com/PyaesoneP/Aegis-MD"
+            },
+            {
+              "label": "Website",
+              "url": "https://pyaesonep.github.io/Aegis-MD/"
+            }
+          ]
         },
         {
           "id": "cnn_scratch",
@@ -330,7 +340,17 @@
             "FastAPI"
           ],
           "activation": 0.96,
-          "year": 2026
+          "year": 2026,
+          "links": [
+            {
+              "label": "Code",
+              "url": "https://github.com/PyaesoneP/custom-nn"
+            },
+            {
+              "label": "Live demo",
+              "url": "https://cat-classifier-899084497532.asia-southeast1.run.app"
+            }
+          ]
         },
         {
           "id": "cvd_modeling",
@@ -358,7 +378,17 @@
             "Real-Time"
           ],
           "activation": 0.94,
-          "year": 2026
+          "year": 2026,
+          "links": [
+            {
+              "label": "Code",
+              "url": "https://github.com/PyaesoneP/ASL-recognition-with-PyTorch"
+            },
+            {
+              "label": "Live demo",
+              "url": "https://asl-recognition-backend.onrender.com/"
+            }
+          ]
         },
         {
           "id": "devsecops_lta",
@@ -427,7 +457,13 @@
             "EdTech"
           ],
           "activation": 0.9,
-          "year": 2026
+          "year": 2026,
+          "links": [
+            {
+              "label": "Code",
+              "url": "https://github.com/PyaesoneP/vlm-ocr-research"
+            }
+          ]
         },
         {
           "id": "viverbench_urop",
@@ -455,7 +491,13 @@
             "Zero Deps"
           ],
           "activation": 0.9,
-          "year": 2026
+          "year": 2026,
+          "links": [
+            {
+              "label": "Code",
+              "url": "https://github.com/PyaesoneP/VRAM-Planner"
+            }
+          ]
         }
       ]
     }

@@ -1344,6 +1344,30 @@
             margin-bottom: var(--spacing-md);
         }
 
+        .info-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .info-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 1rem;
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .info-link:hover { background: rgba(124, 58, 237, 0.1); }
+        [data-theme="dark"] .info-link { border-color: #00f0ff; color: #00f0ff; }
+        [data-theme="dark"] .info-link:hover { background: rgba(0, 240, 255, 0.1); }
+
         .info-section { margin-bottom: var(--spacing-md); }
 
         .info-section-title {
