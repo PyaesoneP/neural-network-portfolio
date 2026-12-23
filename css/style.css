@@ -1978,6 +1978,29 @@
 
         #layer-titles.hidden { opacity: 0; }
 
+        /* Names of beads and years, moved into place by updateNodeLabels() */
+        #node-labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+        .node-label, .year-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: max-content;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .node-label {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: color-mix(in srgb, var(--bg-primary) 86%, transparent);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .year-label { color: var(--text-secondary); font-size: clamp(18px, 2vw, 28px); font-weight: 600; line-height: 1.1; }
+
         .layer-title-chip {
             position: absolute;
             transform: translate(-50%, -100%);
@@ -1994,7 +2017,7 @@
         /* ============================================
            DESKTOP LAYOUT: a page of text beside the plate
            ============================================ */
-        .info-title, .bottom-sheet-title, .onboarding-title { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+        .info-title, .bottom-sheet-title, .onboarding-title { font-family: 'Hanken Grotesk', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
         .bottom-sheet-title { font-size: 1.35rem; }
         .info-title { font-size: 1.75rem; line-height: 1.15; }
         .role { color: var(--text-secondary); font-size: 1rem; margin-top: 0.6rem; }
@@ -2008,6 +2031,7 @@
             #ui-layer { z-index: 101; padding: 2.4rem 1.75rem; }
             header { align-items: flex-start; }
             .logo-section { width: 330px; }
+            .layer-title-chip { width: max-content; }
 
             .bottom-sheet,
             .bottom-sheet.expanded,

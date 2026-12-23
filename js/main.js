@@ -106,12 +106,6 @@
         async function init() {
             initTheme();
             await loadNetworkData();
-            // Labels are painted on canvas, so the face has to be there first
-            await Promise.race([
-                document.fonts.load('700 40px "Hanken Grotesk"'),
-                new Promise(done => setTimeout(done, 1200))
-            ]);
-
             const bgColor = themeColor('--bg-primary');
             
             scene = new THREE.Scene();
@@ -750,29 +744,11 @@
                 scene.add(line);
                 timelineLines.push(line);
                 
-                const canvas = document.createElement('canvas');
-                canvas.width = 256;
-                canvas.height = 128;
-                
-                paintLabel(canvas, year.toString(), 64);
-                
-                const texture = new THREE.CanvasTexture(canvas);
-                texture.minFilter = THREE.LinearMipmapLinearFilter;
-            texture.anisotropy = 4;
-                
-                const spriteMaterial = new THREE.SpriteMaterial({
-                    map: texture,
-                    transparent: true,
-                    opacity: 0
-                });
-                
-                const sprite = new THREE.Sprite(spriteMaterial);
-                sprite.scale.set(8, 4, 1);
-                sprite.position.set(x, -12, 0);
-                sprite.userData.year = year;
-                sprite.isSprite = true;
-                scene.add(sprite);
-                timelineMarkers.push(sprite);
+                const el = document.createElement('div');
+                el.className = 'year-label';
+                el.textContent = year;
+                document.getElementById('node-labels').appendChild(el);
+                timelineMarkers.push({ el, vec: new THREE.Vector3(x, -12, 0) });
             });
         }
 
@@ -784,12 +760,6 @@
                 line.material.opacity += (targetOpacity - line.material.opacity) * 0.1;
             });
             
-            timelineMarkers.forEach(marker => {
-                if (marker.material) {
-                    const markerTargetOpacity = isTimeline ? (marker.isSprite ? 0.9 : 0.3) : 0;
-                    marker.material.opacity += (markerTargetOpacity - marker.material.opacity) * 0.1;
-                }
-            });
         }
 
         // Layer titles: DOM chips projected over each column top. 3D sprites
@@ -1103,68 +1073,70 @@
         // NODE LABELS (Desktop only)
         // ============================================
 
-        // Ink on the page colour, with a halo of it so lines never cross the letters
-        function paintLabel(canvas, text, size) {
-            const ctx = canvas.getContext('2d');
-            const css = getComputedStyle(document.documentElement);
-            const x = canvas.width / 2, y = canvas.height / 2;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.font = `700 ${size}px "Hanken Grotesk", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            while (ctx.measureText(text).width > canvas.width - 24 && text.length > 4) {
-                text = text.replace(/…$/, '').slice(0, -1).trimEnd() + '…';
-            }
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 7;
-            ctx.strokeStyle = css.getPropertyValue('--bg-primary').trim();
-            ctx.strokeText(text, x, y);
-            ctx.fillStyle = css.getPropertyValue('--text-primary').trim();
-            ctx.fillText(text, x, y);
+        // DOM text projected over the scene, like the layer titles: a texture in
+        // the scene gets resampled to about 12px and turns to grey mush.
+        function createNodeLabel(node) {
+            const el = document.createElement('div');
+            el.className = 'node-label';
+            el.textContent = node.userData.name;
+            document.getElementById('node-labels').appendChild(el);
+            nodeLabels.push({ el, node, shown: false });
         }
 
-        function createNodeLabel(node) {
-            if (isMobile) return; // Skip labels on mobile
-            
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 128;
-            
-            paintLabel(canvas, node.userData.name, 40);
-            
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.minFilter = THREE.LinearMipmapLinearFilter;
-            texture.anisotropy = 4;
-            
-            const spriteMaterial = new THREE.SpriteMaterial({ 
-                map: texture, 
-                transparent: true,
-                opacity: 0.9,
-                depthTest: false
-            });
-            
-            const sprite = new THREE.Sprite(spriteMaterial);
-            sprite.scale.set(9.2, 2.3, 1);
-            sprite.position.y = 1.35;
-            sprite.userData.isLabel = true;
-            
-            node.add(sprite);
-            nodeLabels.push(sprite);
+        function toScreen(vec) {
+            const v = vec.clone().project(camera);
+            return {
+                x: (v.x * 0.5 + 0.5) * window.innerWidth,
+                y: (-v.y * 0.5 + 0.5) * window.innerHeight,
+                visible: v.z > -1 && v.z < 1
+            };
         }
 
         function updateNodeLabels() {
-            if (isMobile) return;
-            
-            nodeLabels.forEach(label => {
-                label.lookAt(camera.position);
-                
-                const parent = label.parent;
-                if (parent) {
-                    const distance = camera.position.distanceTo(parent.position);
-                    const scale = Math.max(0.9, Math.min(1.25, 58 / distance));
-                    label.scale.set(9.2 * scale, 2.3 * scale, 1);
-                    label.material.opacity = labelsVisible ? Math.max(0.3, Math.min(1, 60 / distance)) : 0;
-                }
+            const taken = [];
+            // Plates may touch by a few pixels; the letters inside them do not
+            const isFree = box => !taken.some(t =>
+                box.left + 8 < t.right && box.right - 8 > t.left && box.top + 3 < t.bottom && box.bottom - 3 > t.top);
+            const boxAt = (at, w, h) => ({ left: at.x - w / 2, right: at.x + w / 2, top: at.y - h, bottom: at.y });
+
+            // Years and layer titles keep their place; names work around them
+            const isTimeline = currentView === 'timeline';
+            timelineMarkers.forEach(marker => {
+                const at = toScreen(marker.vec);
+                marker.el.style.opacity = isTimeline && at.visible ? '1' : '0';
+                marker.el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
+                if (isTimeline && at.visible) taken.push(boxAt(at, 64, 32));
+            });
+            if (!nodeLabels.length) return;
+            if (!isTimeline) {
+                layerTitleChips.forEach(({ el }) => {
+                    if (el.style.opacity === '0') return;
+                    const at = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
+                    taken.push(boxAt(at, el.offsetWidth, el.offsetHeight));
+                });
+            }
+
+            // The bead in use wins a collision, then names already on show (so
+            // they do not flicker), then whichever is nearest
+            const rank = l => l.node === hoveredNode || l.node === selectedNode ? 3
+                : currentPath.includes(l.node.userData.id) ? 2 : l.shown ? 1 : 0;
+            nodeLabels.forEach(l => { l.rank = rank(l); l.distance = camera.position.distanceTo(l.node.position); });
+            [...nodeLabels].sort((a, b) => b.rank - a.rank || a.distance - b.distance).forEach(label => {
+                const { el, node } = label;
+                const reach = config.nodeSize * node.scale.y + 0.25;
+                const spot = dy => toScreen(new THREE.Vector3(node.position.x, node.userData.labelY + dy, node.position.z));
+                const w = el.offsetWidth, h = el.offsetHeight;
+                // Above the bead. A highlighted bead, or the last in its column, may
+                // go below instead; between two others it would name the wrong one
+                const mayDrop = label.rank >= 2 || node.userData.isLast;
+                const above = spot(reach), below = spot(-reach);
+                below.y += h;
+                const at = mayDrop && !isFree(boxAt(above, w, h)) && isFree(boxAt(below, w, h)) ? below : above;
+                const box = boxAt(at, w, h);
+                label.shown = labelsVisible && at.visible && isFree(box);
+                if (label.shown) taken.push(box);
+                el.style.opacity = !label.shown ? '0' : node.userData.dimmed ? '0.3' : '1';
+                el.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
             });
         }
 
@@ -1203,7 +1175,7 @@
                 layer.nodes.forEach((nodeData, nodeIdx) => {
                     const y = startY - nodeIdx * config.nodeSpacing;
                     const z = (Math.random() - 0.5) * 2;
-                    createNode(new THREE.Vector3(x, y, z), color, nodeData, layer.id, layer.label);
+                    createNode(new THREE.Vector3(x, y, z), color, { ...nodeData, isLast: nodeIdx === nodeCount - 1 }, layer.id, layer.label);
                 });
             });
 
@@ -1228,7 +1200,7 @@
 
             const mesh = new THREE.Mesh(geometry, material);
             mesh.position.copy(position);
-            mesh.userData = { ...data, layerId, layerLabel, color: color.clone(), basePosition: position.clone() };
+            mesh.userData = { ...data, layerId, layerLabel, color: color.clone(), basePosition: position.clone(), labelY: position.y };
 
             scene.add(mesh);
             nodes.push(mesh);
@@ -1347,6 +1319,7 @@
                     : (targetPositions[node.userData.id]?.timeline.y || 0);
                 const floatY = baseY + Math.sin(time * 1.5 + i * 0.5) * 0.1;
                 node.position.y += (floatY - node.position.y) * 0.05;
+                node.userData.labelY += (baseY - node.userData.labelY) * 0.05; // names do not bob
 
                 if (targetPositions[node.userData.id]) {
                     const target = targetPositions[node.userData.id][currentView];
@@ -1355,7 +1328,7 @@
                 }
 
                 // Glow animation
-                if (node.children[0] && !node.children[0].userData?.isLabel) {
+                if (node.children[0]) {
                     const glowScale = 1 + Math.sin(time * 2 + i) * 0.1 + (isActive ? 0.3 : 0);
                     node.children[0].scale.setScalar(glowScale);
                 }
@@ -1386,9 +1359,7 @@
 
             updateDataPackets();
             
-            if (!isMobile) {
-                updateNodeLabels();
-            }
+            updateNodeLabels();
             
             renderer.render(scene, camera);
         }
@@ -2038,23 +2009,15 @@
                     node.material.color = newColor;
                     node.material.emissive = newColor;
                     node.userData.color = newColor;
-                    if (node.children[0] && !node.children[0].userData?.isLabel) {
+                    if (node.children[0]) {
                         node.children[0].material.color = newColor;
                     }
                 }
             });
             
             connections.forEach(c => tintConnection(c.mesh.geometry, c.source, c.target));
-            nodeLabels.forEach(label => {
-                paintLabel(label.material.map.image, label.parent.userData.name, 40);
-                label.material.map.needsUpdate = true;
-            });
             timelineLines.forEach(line => {
                 line.material.color = new THREE.Color(gridColor);
-            });
-            timelineMarkers.forEach(marker => {
-                paintLabel(marker.material.map.image, String(marker.userData.year), 64);
-                marker.material.map.needsUpdate = true;
             });
         }
 
