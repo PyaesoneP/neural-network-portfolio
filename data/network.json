@@ -9,9 +9,9 @@
           "id": "medical",
           "name": "Medical Background",
           "icon": "fa-user-md",
-          "description": "MBBS from University of Medicine 1, Yangon. 5 years of clinical training including hospital rotations and rural public health. Physician-turned-AI-engineer.",
+          "description": "Medical studies at University of Medicine 1, Yangon (completed Final M.B.,B.S. Part I). 5 years of clinical training including hospital rotations and rural public health. Medical student turned AI engineer.",
           "tags": [
-            "MBBS",
+            "Medicine",
             "Clinical",
             "Healthcare"
           ],

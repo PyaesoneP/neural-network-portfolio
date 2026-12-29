@@ -20,7 +20,7 @@
 
 | ID | Name | Icon | Year | Activation | Tags |
 |----|------|------|------|-----------|------|
-| `medical` | Medical Background | `fa-user-md` | 2015 | 0.95 | MBBS, Clinical, Healthcare |
+| `medical` | Medical Background | `fa-user-md` | 2015 | 0.95 | Medicine, Clinical, Healthcare |
 | `sutd` | SUTD Computer Science | `fa-building-columns` | 2026 | 0.92 | SUTD, CSD, Scholar, UROP |
 | `sp_diploma` | SP Computer Engineering | `fa-award` | 2023 | 0.98 | CGPA 3.94, Merit, Director's Roll |
 | `resilience` | Resilience & Drive | `fa-mountain` | 2021 | 0.98 | Self-Funded, Multi-Disciplinary, Determination |
@@ -28,7 +28,7 @@
 ### Node Details
 
 **medical** — Medical Background
-> MBBS from University of Medicine 1, Yangon. 5 years of clinical training including hospital rotations and rural public health. Physician-turned-AI-engineer.
+> Medical studies at University of Medicine 1, Yangon (completed Final M.B.,B.S. Part I). 5 years of clinical training including hospital rotations and rural public health. Medical student turned AI engineer.
 
 **sutd** — SUTD Computer Science
 > BEng in Computer Science & Design at Singapore University of Technology and Design, enrolled Sep 2026. Trailblazers Scholar. UROP undergraduate researcher with Dr. Rui Cao on diffusion-VLM physics weakness.
@@ -359,9 +359,9 @@
 | Title | PYAE SONE. |
 | Badge | CSD @ SUTD |
 | Hero | I am a **Neural Network** |
-| Description | Physician-turned-AI-engineer: from clinical medicine to building trustworthy AI systems. Explore my skills, projects, and the connections between them. |
-| Typewriter roles | AI/ML Engineer, Physician → AI Innovator, SUTD CSD · Trailblazers Scholar, UROP Researcher · Diffusion VLMs, Tech Lead · TinyQ v1 |
-| Onboarding welcome | This interactive 3D visualization represents my journey from physician to AI engineer — building trustworthy AI for healthcare. |
+| Description | Medical student turned AI engineer: from clinical medicine to building trustworthy AI systems. Explore my skills, projects, and the connections between them. |
+| Typewriter roles | AI/ML Engineer, Medical Student → AI Engineer, SUTD CSD · Trailblazers Scholar, UROP Researcher · Diffusion VLMs, Tech Lead · TinyQ v1 |
+| Onboarding welcome | This interactive 3D visualization represents my journey from medical student to AI engineer — building trustworthy AI for healthcare. |
 
 ---
 
