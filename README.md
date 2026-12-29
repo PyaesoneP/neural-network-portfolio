@@ -46,7 +46,7 @@ Everything shown comes from `data/network.json`. A bead looks like this:
   "name": "Medical Background",
   "icon": "fa-user-md",
   "description": "One or two sentences.",
-  "tags": ["MBBS", "Clinical"],
+  "tags": ["Medicine", "Clinical"],
   "activation": 0.95,
   "year": 2015,
   "links": [{ "label": "Code", "url": "https://..." }]
